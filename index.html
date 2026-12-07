@@ -118,6 +118,9 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .bigw{width:min(100%,520px);margin-top:36px;opacity:.16}
 .name{font-family:var(--disp);font-stretch:125%;font-weight:800;font-size:clamp(20px,3.2vw,34px);letter-spacing:.32em;margin:26px 0 8px;padding-left:.32em;opacity:0;transition:opacity 1s 1.3s}
 .tag{color:#d7d1dc;margin:0 auto 24px;opacity:0;transition:opacity .6s .35s}
+.listen{margin:34px 0 8px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.listen .ltitle{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.listen .lbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;opacity:0;transition:opacity .6s .5s}
 .in .name,.in .tag,.in .cta{opacity:1}
 .cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:#cfc8d6;display:grid;justify-items:center;gap:8px}
@@ -239,6 +242,13 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .zsign{font:400 22px/1.3 "Special Elite",monospace;margin-top:30px}
 .follow{margin-top:26px;color:var(--mute)}.follow a{color:var(--fg)}
 .subhead{margin:46px 0 4px;font-size:22px;color:var(--mute)}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;margin-bottom:34px}
+.prod{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(255,255,255,.02)}
+.prod .pimg{aspect-ratio:1;background:#0f0e13;display:grid;place-items:center;overflow:hidden}.prod .pimg img{width:100%;height:100%;object-fit:cover}.prod .pimg img.emb{width:40%;height:auto;opacity:.6;object-fit:contain}
+.prod .pbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}.prod h3{margin:0;font-size:1.1rem}.prod .pprice{font-weight:600}.prod .popts{color:var(--mute);font-size:.9rem}
+.prod .pbuy{margin-top:auto;align-self:flex-start;margin-top:10px;padding:9px 18px;border-radius:999px;background:#e92f2d;color:#fff;font-weight:600;text-decoration:none}
+.prod .ptag{margin-top:10px;align-self:flex-start;padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-size:.85rem}
+.products[hidden],.soon-store[hidden]{display:none}
 .soon-store{display:flex;gap:28px;align-items:center;padding:clamp(22px,4vw,44px);border:1px dashed var(--line);border-radius:24px}
 .soon-store img{width:90px;opacity:.85}.soon-store h2{margin:0 0 6px}.soon-store p{color:var(--mute);margin:0}
 .plist{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin:72px 0 0;padding:clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgb(30 215 96 / .10),rgb(157 43 255 / .10))}
@@ -385,7 +395,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
   <a href="#store" data-link="store">Store</a>
   <a href="#find-us" data-link="find-us">Find us</a>
  </div>
- <a class="btn hot" href="#tour">Tickets</a>
+ <a class="btn hot" href="https://www.youtube.com/watch?v=oF2AkdvBcPA" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Watch the video</a>
  <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
 </nav>
 
@@ -410,9 +420,6 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
  <section class="launch" id="start">
   <div class="cta rv">
    <a class="btn hot" id="heroWatch" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Watch the video</a>
-   <button class="btn" id="heroSound"><i class="fa-solid fa-play"></i> Play “Come Home”</button>
-   <a class="btn" href="https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> Follow</a>
-   <a class="btn" href="#subscribe"><i class="fa-regular fa-envelope"></i> Subscribe</a>
   </div>
  </section>
 
@@ -432,7 +439,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 <section class="seenat" id="seen" aria-label="As seen at">
  <span class="kicker">As seen at</span>
  <div class="seenrow" id="seenrow"></div>
- <p class="heardon">As heard on <a href="https://www.rova.nz/articles/channeled-come-home" target="_blank" rel="noopener"><b>The Rock</b></a> and <a href="https://www.bayrock.co.nz/" target="_blank" rel="noopener"><b>Bayrock Radio</b></a> <span>·</span> 2nd place, Ding Dong Bands Competition 2022 <span>·</span> <a href="#press">Press</a></p>
+ <p class="heardon">As heard on <a href="https://www.rova.nz/articles/channeled-come-home" target="_blank" rel="noopener"><b>The Rock</b></a> and <a href="https://www.bayrock.co.nz/" target="_blank" rel="noopener"><b>Bayrock Radio</b></a> <span>·</span> <a href="#press">Press: click here to find out more</a></p>
 </section>
 
 
@@ -441,6 +448,12 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
   <div class="wrap">
    <div class="head rv"><div><span class="kicker">Our music</span><h2>Press play</h2></div><a class="btn" href="#music">All music <i class="fa-solid fa-arrow-right"></i></a></div>
    <div class="rel rv" id="homeRel"></div>
+   <div class="listen rv"><span class="ltitle">Listen &amp; subscribe</span><div class="lbtns">
+   <a class="btn" href="https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> Spotify</a>
+   <a class="btn" href="https://music.apple.com/nz/artist/channeled/1480457498" target="_blank" rel="noopener"><i class="fa-brands fa-apple"></i> Apple Music</a>
+   <a class="btn" href="https://music.youtube.com/@channeled" target="_blank" rel="noopener"><i class="fa-solid fa-circle-play"></i> YouTube Music</a>
+   <a class="btn hot" href="https://www.youtube.com/@channeled?sub_confirmation=1" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Subscribe on YouTube</a>
+   </div></div>
    <p class="follow rv"><a href="https://open.spotify.com/playlist/3KdggaSbc4UaEpfgzHAlhf" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> The “We Are Channeled” playlist</a> (<a href="https://music.youtube.com/playlist?list=PLBSssCO8Ai00" target="_blank" rel="noopener">or on YouTube Music</a>) · <a href="https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j" target="_blank" rel="noopener">Follow us on Spotify</a></p>
   </div>
  </section>
@@ -550,9 +563,10 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 
 <!-- ================= STORE ================= -->
 <main data-view="store">
- <header class="phead"><div class="wrap"><span class="kicker">Store</span><h1>Merch coming soon</h1><p class="lede">Shirts, music and more are on the way. Follow <a href="https://www.instagram.com/channelednz/" target="_blank" rel="noopener">@channelednz</a> to hear the moment the store opens.</p></div></header>
+ <header class="phead"><div class="wrap"><span class="kicker">Store</span><h1 id="storeTitle">Merch coming soon</h1><p class="lede" id="storeLede">Shirts, music and more are on the way. Follow <a href="https://www.instagram.com/channelednz/" target="_blank" rel="noopener">@channelednz</a> to hear the moment the store opens.</p></div></header>
  <section class="band"><div class="wrap">
-  <div class="soon-store"><img src="media/logo-emblem.png" alt=""><div><h2>Watch this space</h2><p>In the meantime, stream us on <a href="#music">the Music page</a> or grab tickets on <a href="#tour">the Tour page</a>.</p></div></div>
+  <div class="products" id="products" hidden></div>
+  <div class="soon-store" id="soonStore"><img src="media/logo-emblem.png" alt=""><div><h2>Watch this space</h2><p>In the meantime, stream us on <a href="#music">the Music page</a> or grab tickets on <a href="#tour">the Tour page</a>.</p></div></div>
  </div></section>
 </main>
 
@@ -642,9 +656,10 @@ const CONFIG = {
   ],
   /* BLOG: your posts come from the "Blog" tab of your Google Sheet (see blogSheetCsv below). */
   posts: [],
-  blogSheetCsv: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Blog",   // paste the Blog tab's "Publish to web" CSV link here
+  blogSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1212652873&single=true&output=csv",   // the Blog tab's "Publish to web" CSV link
+  blogSheetBackup: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Blog",   // used if the link above can't load
   live: [
-    ["media/live-1.jpg","Ben on vocals, with Damen on guitar"],
+    ["media/live-1.jpg","Ben on vocals"],
     ["media/live-2.jpg","Michelle on bass"],
     ["media/live-3.jpg","Damen on guitar"],
     ["media/live-4.jpg","Nico on drums"],
@@ -705,7 +720,9 @@ const CONFIG = {
   contact: [["Bookings & press","Send us a message with the form"],["Socials","DM @channelednz on Instagram"],["Based in","Auckland, Aotearoa New Zealand"]],
   // TOUR DATES FROM GOOGLE SHEETS: paste your sheet's "Publish to web" CSV link here.
   // When set, the sheet replaces the "shows" list above (the list above is the backup if the sheet can't load).
-  showsSheetCsv: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Tour%20dates",
+  storeSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=726663947&single=true&output=csv",   // the Store tab's "Publish to web" CSV link
+  showsSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1400161295&single=true&output=csv",   // the Tour dates tab's "Publish to web" CSV link
+  showsSheetBackup: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Tour%20dates",   // used if the link above can't load
   formEndpoint: "https://api.web3forms.com/submit",
   formKey: "c3d05f68-88f7-4e8a-85cd-67459aa158dd"   // Web3Forms access key (public by design): forms are emailed to the address set up at web3forms.com
 };
@@ -747,14 +764,18 @@ const parseCSV = t => { const rows=[]; let r=[],c="",q=false;
     else c+=ch; }
   if (c!==""||r.length){ r.push(c); rows.push(r); } return rows; };
 const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
-const toISO = v => { v=String(v).trim(); let m;
-  if ((m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
-  if ((m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))) { const y=m[3].length===2?"20"+m[3]:m[3]; return `${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; } // NZ day/month/year
-  if ((m=v.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(\d{4})$/i)) && MONTHS[m[2].toLowerCase()]) return `${m[3]}-${String(MONTHS[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+const toISO = v => { v=String(v).trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i,""); let m;   // drops a leading weekday ("Saturday, ...")
+  const pad = n => String(n).padStart(2,"0"), mon = w => MONTHS[String(w).slice(0,3).toLowerCase()];
+  if ((m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  if ((m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/))) { const y=m[3].length===2?"20"+m[3]:m[3]; let d=+m[1], mo=+m[2]; if (mo>12 && d<=12) [d,mo]=[mo,d]; return `${y}-${pad(mo)}-${pad(d)}`; } // NZ day/month/year (US month/day if it can only be that)
+  if ((m=v.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\.?,?\s+(\d{4})/i)) && mon(m[2])) return `${m[3]}-${pad(mon(m[2]))}-${pad(m[1])}`;
+  if ((m=v.match(/^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i)) && mon(m[1])) return `${m[3]}-${pad(mon(m[1]))}-${pad(m[2])}`;
+  if ((m=v.match(/^(\d{5})(\.\d+)?$/))) { const d=new Date(Date.UTC(1899,11,30)+(+m[1])*864e5); return d.toISOString().slice(0,10); }   // spreadsheet serial number
   return ""; };
 const STATUS = v => { v=String(v).toLowerCase(); if(/sold/.test(v)) return "sold"; if(/free/.test(v)) return "free"; if(/soon|tba|tbc|announce/.test(v)) return "soon"; if(/played|past|done/.test(v)) return "played"; return "tickets"; };
 if (CONFIG.showsSheetCsv) {
-  fetch(CONFIG.showsSheetCsv, {cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{
+  const getCsv = u => fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ if(/^\s*</.test(t)) throw 0; return t; });
+  getCsv(CONFIG.showsSheetCsv).catch(()=> CONFIG.showsSheetBackup ? getCsv(CONFIG.showsSheetBackup) : Promise.reject()).then(t=>{
     const rows = parseCSV(t).filter(r=>r.some(c=>c.trim())); if (rows.length<1) return;
     const head = rows[0].map(h=>h.trim().toLowerCase()); const col = k => head.findIndex(h=>h.startsWith(k));
     const iD=col("date"), iE=col("event"), iV=col("venue"), iT=col("town"), iH=col("start"), iP=col("price"), iL=col("ticket"), iS=col("status");
@@ -773,7 +794,7 @@ $("#socials").innerHTML = CONFIG.socials.map(s=>`<a class="soc" href="${esc(s.ur
 $("#ficons").innerHTML = CONFIG.socials.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.name)}"><i class="${esc(s.icon)}"></i></a>`).join("");
 $("#lines").innerHTML = CONFIG.contact.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
 /* home: releases, hero watch link */
-$("#heroWatch").href = ytUrl;
+if ($("#heroWatch")) $("#heroWatch").href = ytUrl;
 $("#homeRel").innerHTML = $("#rel").innerHTML;
 /* blog */
 const pfmt = d => { const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-NZ",{day:"numeric",month:"short",year:"numeric"}); };
@@ -796,7 +817,8 @@ const openPost = slug => { const p=posts.find(x=>x.slug===slug);
 const slugify = t => String(t).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"-").slice(0,60);
 renderPosts(CONFIG.posts||[]);
 if (CONFIG.blogSheetCsv) {
-  fetch(CONFIG.blogSheetCsv,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{
+  const getCsv = u => fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ if(/^\s*</.test(t)) throw 0; return t; });
+  getCsv(CONFIG.blogSheetCsv).catch(()=> CONFIG.blogSheetBackup ? getCsv(CONFIG.blogSheetBackup) : Promise.reject()).then(t=>{
     const rows = parseCSV(t).filter(r=>r.some(c=>c.trim())); if (rows.length<2) return;
     const head = rows[0].map(h=>h.trim().toLowerCase()); const col = k => head.findIndex(h=>h.startsWith(k));
     const g = (r,i) => i<0 ? "" : String(r[i]||"").trim();
@@ -830,9 +852,9 @@ if(!(CONFIG.seenAt||[]).length) $("#seen").remove();
   dock.querySelector(".spx").addEventListener("click",()=>dock.classList.add("min"));
   dock.querySelector(".spopen").addEventListener("click",()=>dock.classList.remove("min"));
   $("#player").hidden = true;
-  const hs=$("#heroSound"), a=document.createElement("a");
-  a.className="btn"; a.id="heroSound"; a.href=SP_URL; a.target="_blank"; a.rel="noopener";
-  a.innerHTML='<i class="fa-brands fa-spotify"></i> Play on Spotify'; hs.replaceWith(a);
+  const hs=$("#heroSound");
+  if (hs){ const a=document.createElement("a"); a.className="btn"; a.id="heroSound"; a.href=SP_URL; a.target="_blank"; a.rel="noopener";
+    a.innerHTML='<i class="fa-brands fa-spotify"></i> Play on Spotify'; hs.replaceWith(a); }
   setTimeout(()=>dock.classList.add("show"), 3500);
 }
 /* Spotify players (only on the live site, not inside previews) */
@@ -924,7 +946,7 @@ const setUI = () => {
   $("#play").innerHTML = soundOn ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
   $("#play").setAttribute("aria-label", soundOn?"Pause music":"Play music");
   $("#pstate").textContent = soundOn ? "Playing · " + CONFIG.trackTitle : CONFIG.trackTitle;
-  $("#heroSound").innerHTML = soundOn ? '<i class="fa-solid fa-pause"></i> Pause' : '<i class="fa-solid fa-play"></i> Play “Come Home”';
+  if ($("#heroSound")) $("#heroSound").innerHTML = soundOn ? '<i class="fa-solid fa-pause"></i> Pause' : '<i class="fa-solid fa-play"></i> Play “Come Home”';
 };
 const soundStart = async () => {
   try { await audio.play(); soundSrc="mp3"; soundOn=true; }
@@ -936,7 +958,7 @@ const soundStart = async () => {
 const soundStop = () => { audio.pause(); if (yt && yt.mute) yt.mute(); hv.muted=true; soundOn=false; setUI(); };
 const toggle = () => soundOn ? soundStop() : soundStart();
 $("#play").addEventListener("click", toggle);
-if (!$("#spdock")) $("#heroSound").addEventListener("click", toggle);   // on the live site the Spotify player takes over
+if (!$("#spdock") && $("#heroSound")) $("#heroSound").addEventListener("click", toggle);   // on the live site the Spotify player takes over
 
 /* ---------- scroll: fade the hero, pause or keep playing ---------- */
 const nav=$("#nav"), inner=$("#heroInner"), shade=$("#shade");
@@ -985,6 +1007,26 @@ send($("#contact"), $("#contactOk"), "Thanks! Your message is on its way to the 
 
 if (location.hash === "#subscribed"){ history.replaceState(null,"",location.pathname); setTimeout(()=>{ const o=$("#newsOk"); if(o){ o.textContent="You're on the list. See you at the front."; o.scrollIntoView({block:"center"}); } },600); }
 if (location.hash === "#thanks"){ history.replaceState(null,"",location.pathname+"#find-us"); setTimeout(()=>{ const o=$("#contactOk"); if(o) o.textContent="Thanks! Your message is on its way to the band."; },300); }
+/* ---------- store from Google Sheets ---------- */
+const imgLink = u => { const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/); return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : u; };   // Drive share links → direct image
+if (CONFIG.storeSheetCsv) {
+  fetch(CONFIG.storeSheetCsv,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{
+    if (/^\s*</.test(t)) return;
+    const rows = parseCSV(t).filter(r=>r.some(c=>c.trim())); if (rows.length<2) return;
+    const head = rows[0].map(h=>h.trim().toLowerCase()); const col = k => head.findIndex(h=>h.startsWith(k));
+    const iN=col("product"), iP=col("price"), iO=col("size"), iI=col("photo"), iB=col("buy"), iS=col("status");
+    const g = (r,i) => i<0 ? "" : String(r[i]||"").trim();
+    const items = rows.slice(1).map(r=>({name:g(r,iN), price:g(r,iP), opts:g(r,iO), photo:g(r,iI), buy:g(r,iB), status:g(r,iS)}))
+      .filter(x=>x.name && !/^\(example\)/i.test(x.name) && !/^(hide|hidden|no|draft)$/i.test(x.status));
+    if (!items.length) return;
+    $("#products").innerHTML = items.map(x=>{
+      const sold=/sold/i.test(x.status), soon=/soon|tba|tbc/i.test(x.status);
+      const act = x.buy && !sold && !soon ? `<a class="pbuy" href="${esc(x.buy)}" target="_blank" rel="noopener">Buy</a>` : `<span class="ptag">${sold?"Sold out":soon?"Coming soon":"Ask us at a show"}</span>`;
+      const img = x.photo ? `<img src="${esc(imgLink(x.photo))}" alt="${esc(x.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='emb';this.src='media/logo-emblem.png'">` : `<img class="emb" src="media/logo-emblem.png" alt="">`;
+      return `<article class="prod"><div class="pimg">${img}</div><div class="pbody"><h3>${esc(x.name)}</h3>${x.price?`<span class="pprice">${esc(x.price)}</span>`:""}${x.opts?`<span class="popts">${esc(x.opts)}</span>`:""}${act}</div></article>`; }).join("");
+    $("#products").hidden = false; $("#soonStore").hidden = true; $("#storeTitle").textContent = "Merch"; $("#storeLede").textContent = "Shirts, music and more from Channeled.";
+  }).catch(()=>{ /* keep "coming soon" */ });
+}
 addEventListener("hashchange", route);
 route();
 setTimeout(()=>$("#hero").classList.add("in"), 1300);
