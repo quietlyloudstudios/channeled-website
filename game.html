@@ -145,6 +145,7 @@ table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-c
 .board li:nth-child(1)::before{color:#ffd166}.board li:nth-child(2)::before{color:#d6d6d6}.board li:nth-child(3)::before{color:#e09a5a}
 .board li .n{flex:1;font-weight:600}.board li .s{font-family:var(--disp);font-stretch:125%;font-weight:800}
 .board li.open .n,.board li.open .s{color:var(--mute);font-weight:400}
+.board li.open.first .n{color:var(--cream,#f4efe9);font-weight:600}
 .board li.me{background:rgb(233 47 45 / .1);border-radius:10px}
 .board .empty{color:var(--mute);padding:14px 0}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:22px clamp(16px,4vw,40px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -219,7 +220,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 
  <section class="board" id="boardsec" aria-label="Leaderboard">
   <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Leaderboard</h2></div>
-  <p class="note" id="boardNote">Finish all five levels and the Channeled round to get on the board.</p>
+  <p class="note" id="boardNote">Play a game and save your score. The top 10 make the board.</p>
   <ol id="board"></ol>
  </section>
 </div>
@@ -338,7 +339,7 @@ function hud(){
   $("fill").style.width = Math.min(100,100*n/NEED)+"%"; $("meter").classList.toggle("done", n>=NEED);
   $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
 }
-function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n)).slice(0,10); let h = rows.map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join(""); for(let i=rows.length;i<10;i++) h+=`<li class="open"><span class="n">—</span><span class="s">—</span></li>`; $("board").innerHTML=h; if(note) $("boardNote").textContent=note; }
+function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n) && !/^tester\b/i.test(String(r.n).trim())).slice(0,10); let h = rows.map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join(""); for(let i=rows.length;i<10;i++) h+= i===0 ? `<li class="open first"><span class="n">Be the first!</span><span class="s">—</span></li>` : `<li class="open"><span class="n">—</span><span class="s">—</span></li>`; $("board").innerHTML=h; if(note) $("boardNote").textContent=note; }
 
 /* ---------- leaderboard ---------- */
 /* Clean-names filter. BAD_IN is caught anywhere in a name (even spaced out or with 4=a, 0=o, $=s etc.).
@@ -363,13 +364,13 @@ const cleanName = n => { n=String(n||"").replace(/[^\p{L}\p{N} .'_-]/gu,"").repl
 function localBoard(){ try{ return JSON.parse(localStorage.getItem("dialedin-board")||"[]"); }catch(e){ return []; } }
 async function loadBoard(me){
   if(CONFIG.boardUrl){
-    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now()); const rows=await r.json(); renderBoardLocal(rows.map(x=>({n:x.n,s:+x.s,me:me&&x.n===me.n&&+x.s===me.s})), "Clear all five levels and the Channeled song round to get on the board."); return; }catch(e){}
+    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now()); const rows=await r.json(); renderBoardLocal(rows.map(x=>({n:x.n,s:+x.s,me:me&&x.n===me.n&&+x.s===me.s})), "Play a game and save your score. The top 10 make the board."); return; }catch(e){}
   }
-  const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : "Clear all five levels and the Channeled song round to get on the board. (Scores on this device.)");
+  const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : "Play a game and save your score. The top 10 make the board. (Scores on this device.)");
 }
 async function proof(n,s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n+"|"+s+"|"+CONFIG.boardKey)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return ""; } }
 async function saveScore(){
-  if(!st.finished || !st.cleared || st.cleared.length!==LEVELS.length) return;
+  if(!(st.finished || st.state==="over") || !(st.score>0)) return;
   if(st.saved) return; st.saved=true;
   const me={n:cleanName(st.name)||"Player", s:st.score, t:Date.now()};
   setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),2500);
@@ -437,9 +438,10 @@ function endRound(){
    <p>${passed?(last?"One round left: how well do you know Channeled?":"Nice work. The next level is tougher."):`You needed ${NEED} answers and got ${n}.`}</p>
    <table class="sc"><tr><td>Letter</td><td>${st.letter}</td></tr><tr><td>Answers</td><td>${n}</td></tr><tr><td>Points this level</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
    ${passed?`<p style="margin-top:14px">${last?`Bonus round: name as many Channeled songs as you can in ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`:nextInfo(st.level+1)}</p>`:""}
-   <div class="actions">${passed?`<button class="btn hot" id="next">${last?"Start the Channeled round":"Next level"}</button>`:`<button class="btn hot" id="next">Play again</button>`}</div>`;
+   ${passed?"":saveBoxHTML()}
+   <div class="actions">${passed?`<button class="btn hot" id="next">${last?"Start the Channeled round":"Next level"}</button>`:`<button class="btn" id="next">Play again</button>`}</div>`;
   $("next").onclick = () => { if(!passed) return resetGame(true); if(last) return startSongs(); st.level++; startLevel(); };
-  $("next").focus();
+  if(!passed){ st.state="over"; wireSave(); setTimeout(()=>($("pname")||$("next")).focus(),300); } else $("next").focus();
 }
 function nextInfo(l){ const lv=LEVELS[l-1]; return `Next: ${NEED} answers in ${lv.secs} seconds${l===LEVELS.length?", with the hardest letters on the dial":""}.`; }
 
@@ -457,19 +459,27 @@ function submitSong(key){
   st.songsFound.push(s); st.score+=SONG_ROUND.pts; ding(); say(`${s} +${SONG_ROUND.pts}`,"ok");
   $("found").innerHTML=st.songsFound.slice().reverse().map(x=>`<li class="chip j">${esc(x)}</li>`).join(""); hud();
 }
+function saveBoxHTML(){
+  if(!(st.score>0)) return "";
+  return `<div id="saveBox"><label for="pname" style="display:block;margin-top:18px;font-weight:700">Put your name on the leaderboard</label>
+   <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="saveBtn"><i class="fa-solid fa-trophy"></i> Save my score</button></div>
+   <p class="namemsg" id="namemsg" role="alert"></p></div>`;
+}
+function wireSave(){
+  if(!$("saveBtn")) return;
+  const save=()=>{ const raw=$("pname").value.trim(), nm=cleanName(raw);
+    if(!nm){ $("namemsg").textContent = raw ? "Pick a different name. Keep it clean, this board is public." : "Type your name first."; $("pname").focus(); return; }
+    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> Your score is in. The top 10 make the board.</p>`; saveScore(); };
+  $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
+}
 function endSongs(){
   stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
   $("panel").hidden=false; $("play").hidden=true;
   $("panel").innerHTML=`<h2>Top of the charts!</h2><p>You cleared every level and named ${st.songsFound.length} Channeled song${st.songsFound.length===1?"":"s"}.</p>
    <table class="sc"><tr><td>Channeled songs</td><td>${st.songsFound.length} (+${st.songsFound.length*SONG_ROUND.pts})</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
-   <div id="saveBox"><label for="pname" style="display:block;margin-top:18px;font-weight:700">Put your name on the leaderboard</label>
-   <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="saveBtn"><i class="fa-solid fa-trophy"></i> Save my score</button></div>
-   <p class="namemsg" id="namemsg" role="alert"></p></div>
+   ${saveBoxHTML()}
    <div class="actions"><button class="btn" id="next">Play again</button></div>`;
-  const save=()=>{ const raw=$("pname").value.trim(), nm=cleanName(raw);
-    if(!nm){ $("namemsg").textContent = raw ? "Pick a different name. Keep it clean, this board is public." : "Type your name first."; $("pname").focus(); return; }
-    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> You're on the leaderboard as ${esc(nm)}.</p>`; saveScore(); };
-  $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
+  wireSave();
   $("next").onclick=()=>resetGame(true); setTimeout(()=>$("pname")&&$("pname").focus(),300);
 }
 
