@@ -224,9 +224,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 
 <section class="listen" aria-label="Listen to Channeled">
  <h2><i class="fa-brands fa-spotify"></i> Listen to Channeled</h2>
- <div id="spotify"><iframe title="Channeled on Spotify" src="https://open.spotify.com/embed/playlist/3KdggaSbc4UaEpfgzHAlhf?utm_source=generator&theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+ <div id="spotify"><iframe title="Channeled on Spotify" src="https://open.spotify.com/embed/playlist/3KdggaSbc4UaEpfgzHAlhf?utm_source=generator&theme=0" height="80" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
 </section>
-<audio id="bgm" src="media/channeled.mp3" loop preload="none"></audio>
 <div class="banner" id="banner"><b></b><span></span></div>
 <footer><span>Dialed In · Game designed by Ben Ruegg</span><span>© 2026 Channeled. All rights reserved.</span></footer>
 
@@ -256,7 +255,6 @@ const SONG_ROUND = {secs:60, pts:300};
 const SONGS = ["Come Home","Prophets and Media","Bring It Back","Deeper","Just Say It!","Slow But Steady","Open Up","Your Way","No More","When We're Gone","After We're Gone","The Storm","Savage Dream","Angel","The End","Channeled","Remember","If I Had A DeLorean","The Taste Of Blood","After","Beyond The Realm Of Being","Maverick","Again","Good Love","Interpretation","In The Interest Of The Quantum Realm","Perception","Way Beyond The Realm Of Being","I Heard Her Sing","I Can't Quite Put My Finger On It","On The Flipside","A Conversation With You","When You Just Can't Turn The Volume Down","The Gap Between Thoughts","Is That Glass?","Isolation","Where Did It All Go Wrong?","In Some Other Universe","Just A Minute, Please","Inside The Light","Yeah, I Figured","Stuck In Reverse","Out Into The Wild","It's Possible","Build It Up","My Song For You","Focused","The Explorer","Young Adult","Jayrilla"];
 if (/[?&]test=1\b/.test(location.search)) { LEVELS.forEach(l=>l.secs=8); SONG_ROUND.secs=8; }   // quick test mode: short clocks only
 const PTS_PER_LETTER = 10;      // longer names score more
-const MUSIC_VOLUME = 0.15;      // Channeled song playing quietly in the background (0 = off, 1 = full)
 /* ========================================================== */
 
 const $ = id => document.getElementById(id);
@@ -294,8 +292,7 @@ const click = () => tone(2200,.02,.07,"square");
 const chime = () => [523,659,784,1046].forEach((f,i)=>tone(f,.28,.16,"triangle",i*.08));
 const buzz = () => tone(140,.22,.22,"sawtooth");
 const ding = () => { tone(880,.12,.16); tone(1320,.14,.12,"triangle",.07); };
-const bgm = $("bgm"); bgm.volume = MUSIC_VOLUME; let spotifyOn = false;
-const music = on => { try{ if(on && !st.muted && !spotifyOn && MUSIC_VOLUME>0){ bgm.volume=MUSIC_VOLUME; const p=bgm.play(); if(p) p.catch(()=>{}); } else bgm.pause(); }catch(e){} };
+
 
 /* ---------- dial ---------- */
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), STEP = 360/26;
@@ -419,7 +416,7 @@ function startLevel(){
   document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0;
   const lv=L(); $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=false;
   $("kick").textContent=`Level ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; say("");
-  $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio(); music(true);
+  $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio();
   spinTo(st.letter, ()=>{
     $("ask").innerHTML=`Name ${NEED} bands or artists starting with <span class="L">${st.letter}</span>`;
     $("rule").textContent = "Any band or solo artist counts. Longer names score more.";
@@ -501,19 +498,13 @@ $("rulesBtn").onclick=()=>{
   } else if(st.state==="start"){ $("start")&&$("start").focus(); }
 };
 const soundUI=()=>{ $("soundBtn").innerHTML=`<i class="fa-solid ${st.muted?"fa-volume-xmark":"fa-volume-high"}"></i>`; $("soundBtn").setAttribute("aria-label",st.muted?"Sound off":"Sound on"); };
-$("soundBtn").onclick=()=>{ st.muted=!st.muted; try{localStorage.setItem("dialedin-mute",st.muted?"1":"0")}catch(e){} audio(); soundUI(); music(st.state!=="start"); };
+$("soundBtn").onclick=()=>{ st.muted=!st.muted; try{localStorage.setItem("dialedin-mute",st.muted?"1":"0")}catch(e){} audio(); soundUI(); };
 $("inp").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
 $("inp").addEventListener("input",e=>{ if(norm(e.target.value).includes("wearechanneled")) secret(); });
 $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
 let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); if(typed.endsWith("wearechanneled")) secret(); } });
 
-// if someone presses play on the Spotify player, the quiet background song stops so they don't clash
-window.onSpotifyIframeApiReady = api => { try{
-  const box=$("spotify"); box.innerHTML='<div id="spEmbed"></div>';
-  api.createController($("spEmbed"), {uri:"spotify:playlist:3KdggaSbc4UaEpfgzHAlhf", width:"100%", height:152}, c => c.addListener("playback_update", e => { spotifyOn = !e.data.isPaused; if(spotifyOn) bgm.pause(); else music(st.state!=="start"); }));
-}catch(e){} };
-{ const sc=document.createElement("script"); sc.src="https://open.spotify.com/embed/iframe-api/v1"; sc.async=true; document.body.appendChild(sc); }
 soundUI(); hud(); showStart();
 })();
 </script>
