@@ -116,6 +116,9 @@ button{font:inherit;color:inherit}
 .panel .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .panel label{display:block;font-weight:600;margin-top:14px}
 .startrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.startrow input.name{margin-top:0;flex:1 1 200px}.startrow .btn{min-height:48px}
+.listen{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 30px}.listen h2{font:800 20px Archivo,sans-serif;margin:0 0 12px}.listen h2 i{color:#1ed760}
+.listen iframe{width:100%;border:0;border-radius:14px;display:block}
+.rules.short li{margin:4px 0}
 .namemsg{color:#ff8a87;font-weight:600;margin-top:8px;min-height:1em}
 .panel input.name{display:block;margin-top:8px;width:100%;max-width:340px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;font:600 16px Inter}
 table.sc{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
@@ -196,18 +199,14 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 
    <div id="play" hidden>
     <div class="prompt"><span class="kick" id="kick">Level 1</span><h2 id="ask"></h2><p id="rule"></p></div>
-    <div class="tags" id="tags"></div>
     <div class="entry">
-     <input id="inp" type="text" maxlength="60" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Type a band or artist" aria-label="Type a band, artist or music term" disabled>
+     <input id="inp" type="text" maxlength="60" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Type a band or artist" aria-label="Type a band or artist" disabled>
      <button class="btn hot" id="go">Enter</button>
     </div>
     <p id="msg" role="status" aria-live="polite"></p>
-    <div class="pu" id="pu"></div>
-    <div class="flash" id="flash" hidden><div class="fh"><i class="fa-solid fa-bolt"></i> Flash: answers you could still use</div><div class="fbar" id="fbar"></div><ul class="chips" id="fwords"></ul></div>
     <div class="goal" id="goal">
      <div class="row"><span id="pts">0 of 0 points</span><span id="cnt"></span></div>
      <div class="meter" id="meter"><i id="fill"></i></div>
-     <p class="streak" id="stk"></p>
     </div>
     <ul class="chips" id="found" aria-label="Your answers"></ul>
    </div>
@@ -218,11 +217,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 
  <section class="board" id="boardsec" aria-label="Leaderboard" hidden>
   <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Leaderboard</h2></div>
-  <p class="note" id="boardNote">Clear all five levels and the Channeled song round to get on the board.</p>
+  <p class="note" id="boardNote">Finish all five levels and the Channeled round to get on the board.</p>
   <ol id="board"></ol>
  </section>
 </div>
 
+<section class="listen" aria-label="Listen to Channeled">
+ <h2><i class="fa-brands fa-spotify"></i> Listen to Channeled</h2>
+ <div id="spotify"><iframe title="Channeled on Spotify" src="https://open.spotify.com/embed/playlist/3KdggaSbc4UaEpfgzHAlhf?utm_source=generator&theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+</section>
+<audio id="bgm" src="media/channeled.mp3" loop preload="none"></audio>
 <div class="banner" id="banner"><b></b><span></span></div>
 <footer><span>Dialed In · Game designed by Ben Ruegg</span><span>© 2026 Channeled. All rights reserved.</span></footer>
 
@@ -238,21 +242,21 @@ const CONFIG = {
   secretUrl: "https://www.youtube.com/watch?v=9HCQ6FGBvCw",
   spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"
 };
-// Get 5 answers in 30 seconds to clear a level. Each level has harder letters.
+// Name 5 bands or artists in 60 seconds to clear a level. Each level has harder letters.
 const NEED = 5;
 const LEVELS = [
-  {secs:30, letters:"SBMTCPDRGL"},
-  {secs:30, letters:"SBMTCPDRGLKFAH"},
-  {secs:30, letters:"AEHKNWJFOIL"},
-  {secs:30, letters:"SBMTCPDRGLFHAEKNWJ"},
-  {secs:30, letters:"ZYUVOQ"}
+  {secs:60, letters:"SBMTCPDRGL"},
+  {secs:60, letters:"SBMTCPDRGLKFAH"},
+  {secs:60, letters:"AEHKNWJFOIL"},
+  {secs:60, letters:"SBMTCPDRGLFHAEKNWJ"},
+  {secs:60, letters:"ZYUVOQ"}
 ];
-const SONG_ROUND = {secs:30, pts:300};
+const SONG_ROUND = {secs:60, pts:300};
 // Every Channeled song (from Spotify). Brackets and "Extended" are ignored when matching.
 const SONGS = ["Come Home","Prophets and Media","Bring It Back","Deeper","Just Say It!","Slow But Steady","Open Up","Your Way","No More","When We're Gone","After We're Gone","The Storm","Savage Dream","Angel","The End","Channeled","Remember","If I Had A DeLorean","The Taste Of Blood","After","Beyond The Realm Of Being","Maverick","Again","Good Love","Interpretation","In The Interest Of The Quantum Realm","Perception","Way Beyond The Realm Of Being","I Heard Her Sing","I Can't Quite Put My Finger On It","On The Flipside","A Conversation With You","When You Just Can't Turn The Volume Down","The Gap Between Thoughts","Is That Glass?","Isolation","Where Did It All Go Wrong?","In Some Other Universe","Just A Minute, Please","Inside The Light","Yeah, I Figured","Stuck In Reverse","Out Into The Wild","It's Possible","Build It Up","My Song For You","Focused","The Explorer","Young Adult","Jayrilla"];
 if (/[?&]test=1\b/.test(location.search)) { LEVELS.forEach(l=>l.secs=8); SONG_ROUND.secs=8; }   // quick test mode: short clocks only
-const PTS_PER_LETTER = 10, BONUS_MULT = 1.5, JACKPOT = 250;
-const FLASH_EVERY = 3, FLASH_SECS = 6, FLASH_N = 10, FREEZE = {run:2, len:8, secs:10}, TIME_BONUS = 10, KIWI = 50, US = 200;
+const PTS_PER_LETTER = 10;      // longer names score more
+const MUSIC_VOLUME = 0.15;      // Channeled song playing quietly in the background (0 = off, 1 = full)
 /* ========================================================== */
 
 const $ = id => document.getElementById(id);
@@ -269,7 +273,6 @@ const GENRES = D.genres || [];
 const ACTS = D.acts.split("\n").filter(Boolean).map((line,i)=>{ const [name,y,g,al,k]=line.split("|"); const key=norm(name); return {name,key,y:+y||0,g:parseInt(g||"0",36),rank:i,first:key[0],multi:words(name).length>=2,al:(al||"").split(";").filter(Boolean),kiwi:k==="k"}; }).filter(a=>a.key);
 const BYKEY = new Map(); ACTS.forEach(a=>{ if(!BYKEY.has(a.key)) BYKEY.set(a.key,a); });
 ACTS.forEach(a=>a.al.forEach(x=>{ const k=norm(x); if(k&&!BYKEY.has(k)) BYKEY.set(k,a); }));   // other names (RHCP, 2Pac, Miley...)
-const TERMS = new Map(); (D.terms||"").split("\n").filter(Boolean).forEach(t=>TERMS.set(norm(t),t));
 const SONGKEYS = new Map(); SONGS.forEach(s=>SONGKEYS.set(norm(s.replace(/\(.*?\)/g,"")),s));
 
 const lev = (a,b,max) => { if(Math.abs(a.length-b.length)>max) return max+1; let prev=Array.from({length:b.length+1},(_,i)=>i); for(let i=1;i<=a.length;i++){ const cur=[i]; let best=i; for(let j=1;j<=b.length;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); if(cur[j]<best) best=cur[j]; } if(best>max) return max+1; prev=cur; } return prev[b.length]; };
@@ -277,13 +280,10 @@ const fuzzy = (key, list) => { // small typos are fine on longer names
   const max = key.length>=12?2:key.length>=6?1:0; if(!max) return null;
   let best=null, bd=max+1; for(const a of list){ if(Math.abs(a.key.length-key.length)>max) continue; const d=lev(key,a.key,max); if(d<bd){bd=d;best=a; if(d===0)break;} } return best;
 };
-const fitsRule = (a,rule) => rule==="min4" ? a.key.length>=4 : rule==="multi" ? a.multi : true;
-const fitsBonus = (a,b) => !b ? false : b.type==="decade" ? (a.y>=b.from && a.y<b.from+10) : !!(a.g & (1<<b.i));
-const decadeName = d => (d>=2000? d+"s" : "'"+String(d).slice(2)+"s");
 
 /* ---------- state ---------- */
-const st = {level:0, score:0, lscore:0, letter:"", answers:[], aset:new Set(), found:[], fset:new Set(), bonus:null, jack:null, jackGot:false, jackShown:new Set(),
-  end:0, last:0, freezeUntil:0, timer:0, state:"start", items:[], streak:0, longRun:0, used:new Set(), name:"", muted:false, sec:-1, songMode:false, songsFound:[], rot:0, paused:0, fzLeft:0};
+const st = {level:0, score:0, lscore:0, letter:"", answers:[], aset:new Set(), found:[], fset:new Set(),
+  end:0, last:0, timer:0, state:"start", used:new Set(), name:"", muted:false, sec:-1, songMode:false, songsFound:[], rot:0, paused:0};
 try { st.muted = localStorage.getItem("dialedin-mute")==="1"; st.name = localStorage.getItem("dialedin-name")||""; } catch(e){}
 
 /* ---------- sound: background clock tick, spin clicks, chimes ---------- */
@@ -294,6 +294,8 @@ const click = () => tone(2200,.02,.07,"square");
 const chime = () => [523,659,784,1046].forEach((f,i)=>tone(f,.28,.16,"triangle",i*.08));
 const buzz = () => tone(140,.22,.22,"sawtooth");
 const ding = () => { tone(880,.12,.16); tone(1320,.14,.12,"triangle",.07); };
+const bgm = $("bgm"); bgm.volume = MUSIC_VOLUME; let spotifyOn = false;
+const music = on => { try{ if(on && !st.muted && !spotifyOn && MUSIC_VOLUME>0){ bgm.volume=MUSIC_VOLUME; const p=bgm.play(); if(p) p.catch(()=>{}); } else bgm.pause(); }catch(e){} };
 
 /* ---------- dial ---------- */
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), STEP = 360/26;
@@ -324,35 +326,18 @@ function pickRound(){
     if(!best || pool.length>best.pool.length) best={letter,pool};
   }
   st.letter=best.letter; st.used.add(best.letter); st.answers=best.pool; st.aset=new Set(best.pool.map(a=>a.key));
-  // a bonus genre or decade that at least a handful of this round's answers fit
-  const opts=[];
-  GENRES.forEach((g,i)=>{ const n=best.pool.filter(a=>a.g&(1<<i)).length; if(n>=6) opts.push({type:"genre",i,label:g,n}); });
-  [1960,1970,1980,1990,2000,2010].forEach(d=>{ const b={type:"decade",from:d}; const n=best.pool.filter(a=>fitsBonus(a,b)).length; if(n>=6) opts.push({...b,label:"Started in the "+decadeName(d),n}); });
-  st.bonus = opts.length ? opts[rnd(opts.length)] : null;
-  // jackpot: one specific act that fits the bonus, shown with its letters hidden
-  const jp = best.pool.slice(0,60).filter(a=>st.bonus?fitsBonus(a,st.bonus):true);
-  st.jack = jp.length ? jp[rnd(jp.length)] : null; st.jackGot=false; st.jackShown=new Set([0]);
 }
-const mask = () => { let n=0; return st.jack.name.replace(/^the\s+/i,"").split("").map(ch=>{ if(!/[a-z0-9]/i.test(ch)) return ch===" "?" / ":ch; const show=st.jackGot||st.jackShown.has(n); n++; return show?ch.toUpperCase():"_"; }).join(" "); };
 
 /* ---------- rendering ---------- */
-function renderTags(){
-  const t=[];
-  if(st.bonus) t.push(`<span class="tag bonus"><i class="fa-solid fa-star"></i> Bonus +50%: ${esc(st.bonus.label)}</span>`);
-  if(st.jack) t.push(`<span class="tag jack ${st.jackGot?"got":""}"><i class="fa-solid fa-sack-dollar"></i> Jackpot +${JACKPOT}: <code>${esc(mask())}</code></span>`);
-  $("tags").innerHTML=t.join("");
-}
-function renderTray(){ $("pu").innerHTML = st.items.length ? st.items.map((it,i)=>`<button class="pw ${it.t}" data-i="${i}">${it.t==="flash"?'<i class="fa-solid fa-bolt"></i> Flash':'<i class="fa-solid fa-snowflake"></i> Freeze '+it.s+'s'}</button>`).join("") : "Power-ups: get "+FLASH_EVERY+" right in a row for a Flash, or "+FREEZE.run+" long names ("+FREEZE.len+"+ letters) in a row for a Freeze."; }
 function hud(){
   $("level").textContent = st.songMode ? "Bonus" : st.level+" / "+LEVELS.length; $("score").textContent = st.score;
   if(st.songMode){ $("foundN").textContent = st.songsFound.length; return; }
-  const n=st.found.filter(f=>!f.term).length;
+  const n=st.found.length;
   $("foundN").textContent = Math.min(n,NEED) + " / " + NEED;
   $("pts").innerHTML = n>=NEED ? "<b>Level cleared!</b>" : `<b>${n}</b> of ${NEED} answers to clear the level`;
   $("cnt").textContent = `${st.lscore} points this level`;
   $("fill").style.width = Math.min(100,100*n/NEED)+"%"; $("meter").classList.toggle("done", n>=NEED);
-  $("stk").textContent = `Streak ${st.streak}` + (st.streak ? ` · next Flash at ${(Math.floor(st.streak/FLASH_EVERY)+1)*FLASH_EVERY}` : "");
-  $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip ${f.jack?"j":f.bonus?"b":f.term?"t":""}">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
+  $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
 }
 function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n)); $("board").innerHTML = rows.length ? rows.slice(0,20).map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join("") : `<li class="empty" style="counter-increment:none">No champions yet. Be the first.</li>`; if(note) $("boardNote").textContent=note; }
 
@@ -386,6 +371,7 @@ async function loadBoard(me){
 async function proof(n,s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n+"|"+s+"|"+CONFIG.boardKey)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return ""; } }
 async function saveScore(){
   if(!st.finished || !st.cleared || st.cleared.length!==LEVELS.length) return;
+  if(st.saved) return; st.saved=true;
   const me={n:cleanName(st.name)||"Player", s:st.score, t:Date.now()};
   $("boardsec").hidden=false; setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),2500);
   const rows=localBoard(); rows.push(me); rows.sort((a,b)=>b.s-a.s); try{ localStorage.setItem("dialedin-board",JSON.stringify(rows.slice(0,50))); }catch(e){}
@@ -396,99 +382,62 @@ async function saveScore(){
 /* ---------- clock ---------- */
 function tick100(){
   const now=performance.now(), secs=st.songMode?SONG_ROUND.secs:L().secs;
-  const frozenMs=Math.min(now,st.freezeUntil)-st.last; if(st.state==="playing"&&frozenMs>0) st.end+=frozenMs; st.last=now;
-  const left=Math.max(0,st.end-now), froze=st.state==="playing"&&now<st.freezeUntil, sc=Math.ceil(left/1000);
-  $("time").textContent=sc; $("fz").textContent=froze?`Frozen ${Math.ceil((st.freezeUntil-now)/1000)}s`:"";
-  $("dialcol").classList.toggle("frozen",froze); $("dialcol").classList.toggle("low",left<=10000&&!froze&&st.state==="playing");
+  const left=Math.max(0,st.end-now), sc=Math.ceil(left/1000);
+  $("time").textContent=sc; $("dialcol").classList.toggle("low",left<=10000&&st.state==="playing");
   $("timebar").style.strokeDashoffset = 1193.8*(1-Math.min(1,left/(secs*1000)));
-  if(sc!==st.sec){ st.sec=sc; if(st.state==="playing"&&sc>0&&!froze) tick(sc<=10); }
+  if(sc!==st.sec){ st.sec=sc; if(st.state==="playing"&&sc>0) tick(sc<=10); }
   if(left<=0&&st.state==="playing"){ st.songMode ? endSongs() : endRound(); }
 }
-function startClock(secs){ st.end=performance.now()+secs*1000; st.last=performance.now(); st.freezeUntil=0; st.sec=-1; clearInterval(st.timer); st.timer=setInterval(tick100,100); tick100(); }
-function stopClock(){ clearInterval(st.timer); st.freezeUntil=0; hideFlash(); $("fz").textContent=""; $("dialcol").classList.remove("frozen","low"); $("inp").disabled=true; $("go").disabled=true; $("inp").blur(); }
-
-/* ---------- power-ups ---------- */
-let flashT=0; function hideFlash(){ clearTimeout(flashT); $("flash").hidden=true; }
-function doFlash(){
-  const un=st.answers.filter(a=>!st.fset.has(a.key)); const pick=shuffle(un.slice(0,50)).slice(0,FLASH_N);
-  $("fwords").innerHTML=pick.map(a=>`<li class="chip">${esc(a.name)}</li>`).join("");
-  if(st.jack&&!st.jackGot){ const n=st.jack.key.length; for(let k=1;k<n;k++){ if(!st.jackShown.has(k)){ st.jackShown.add(k); break; } } renderTags(); }
-  const f=$("flash"),bar=$("fbar"); f.hidden=false; bar.style.transition="none"; bar.style.width="100%"; void bar.offsetWidth; bar.style.transition=`width ${FLASH_SECS}s linear`; bar.style.width="0%";
-  clearTimeout(flashT); flashT=setTimeout(hideFlash,FLASH_SECS*1000);
-}
-function doFreeze(s){ st.freezeUntil=Math.max(st.freezeUntil,performance.now())+s*1000; say(`Clock frozen for ${s} seconds`,"ok"); tick100(); }
-$("pu").addEventListener("mousedown",e=>e.preventDefault());
-$("pu").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(!b||st.state!=="playing") return; const it=st.items.splice(+b.dataset.i,1)[0]; if(!it) return; it.t==="flash"?doFlash():doFreeze(it.s); renderTray(); $("inp").focus(); });
+function startClock(secs){ st.end=performance.now()+secs*1000; st.sec=-1; clearInterval(st.timer); st.timer=setInterval(tick100,100); tick100(); }
+function stopClock(){ clearInterval(st.timer); $("dialcol").classList.remove("low"); $("inp").disabled=true; $("go").disabled=true; $("inp").blur(); }
 
 /* ---------- answering ---------- */
 function secret(){ stopClock(); st.state="secret"; if(CONFIG.secretUrl){ location.href=CONFIG.secretUrl; return; } banner("You found it","We are Channeled"); $("panel").hidden=false; $("panel").innerHTML=`<h2>You found the secret</h2><p>Something special is coming here soon. Keep it to yourself.</p><div class="actions"><button class="btn hot" id="again">Play Dialed In</button></div>`; $("again").onclick=resetGame; }
-function wrong(text, penalise){
-  st.streak=0; st.longRun=0; buzz(); say(text,"bad");
-  const pen = st.songMode?0:L().pen; if(penalise&&pen){ st.end-=pen*1000; say(text+` (−${pen}s)`,"bad"); }
-  hud();
-}
+function wrong(text){ buzz(); say(text,"bad"); }
 function submit(){
   if(st.state!=="playing") return;
   const raw=$("inp").value.trim(); $("inp").value=""; if(!raw) return;
   const key=norm(raw); if(!key) return;
   if(key.includes("wearechanneled")) return secret();
   if(st.songMode) return submitSong(key);
-  const lv=L(), want=st.letter.toLowerCase();
+  const want=st.letter.toLowerCase();
   let a = BYKEY.get(key);
   if(!a || !st.aset.has(a.key)) { const f=fuzzy(key, st.answers); if(f) a=f; }
   if(a && st.aset.has(a.key)){
     if(st.fset.has(a.key)) return say(`Already got ${a.name}`,"info");
-    let pts=ptsFor(a), isB=fitsBonus(a,st.bonus), isJ=st.jack&&a.key===st.jack.key, isUs=a.key==="channeled";
-    if(isB) pts=Math.round(pts*BONUS_MULT); if(isJ){ pts+=JACKPOT; st.jackGot=true; }
-    if(a.kiwi) pts+=KIWI; if(isUs) pts+=US;
-    st.fset.add(a.key); st.found.push({name:a.name,pts,bonus:isB,jack:isJ}); st.score+=pts; st.lscore+=pts;
-    onRight(a.key.length);
-    say(`${a.name} +${pts}`+(isUs?" That's us!":isJ?" JACKPOT!":isB&&a.kiwi?" (bonus + Kiwi!)":isB?" (bonus!)":a.kiwi?" (Kiwi!)":""),"ok");
-    if(isUs){ banner("That's us!","Channeled +"+US); chime(); } else if(isJ){ banner("Jackpot!",a.name+" +"+JACKPOT); chime(); } else ding();
-    renderTags(); hud(); return;
+    const pts=ptsFor(a); st.fset.add(a.key); st.found.push({name:a.name,pts}); st.score+=pts; st.lscore+=pts;
+    say(`${a.name} +${pts}`,"ok"); ding(); hud();
+    if(st.found.length>=NEED){ st.state="clearing"; $("inp").disabled=true; setTimeout(endRound,700); }
+    return;
   }
-  // a music term starting with the letter: extra points, but doesn't count toward the 5 answers
-  if(TERMS.has(key) && key[0]===want){
-    if(st.fset.has("term:"+key)) return say("Already used that term","info");
-    const t=TERMS.get(key), pts=key.length*5; st.fset.add("term:"+key); st.found.push({name:t,pts,term:true}); st.score+=pts; st.lscore+=pts; onRight(0);
-    say(`${t}: music term +${pts}`,"ok"); ding(); hud(); return;
-  }
-  if(key[0]!==want) return wrong(`It has to start with ${st.letter}`, true);
-  wrong(`We don't know ${raw}. Check the spelling or try another`, false);
-}
-function onRight(len){
-  st.streak++; const got=[];
-  if(st.streak%FLASH_EVERY===0) got.push({t:"flash"});
-  st.longRun = len>=FREEZE.len ? st.longRun+1 : 0; if(st.longRun>=FREEZE.run){ got.push({t:"freeze",s:FREEZE.secs}); st.longRun=0; }
-  if(got.length){ st.items.push(...got); renderTray(); banner("On fire!", got.map(g=>g.t==="flash"?"Flash earned":"Freeze earned").join(" + ")); chime(); }
-  if(st.state==="playing" && st.found.filter(f=>!f.term).length>=NEED){ st.state="clearing"; $("inp").disabled=true; setTimeout(endRound,700); }
+  if(key[0]!==want) return wrong(`It has to start with ${st.letter}`);
+  wrong(`We don't know ${raw}. Check the spelling or try another`);
 }
 
 /* ---------- rounds ---------- */
 function startLevel(){
-  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; hideFlash(); pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0; st.longRun=0;
-  const lv=L(); $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=false; $("pu").hidden=false;
-  $("kick").textContent=`Level ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; $("tags").innerHTML=""; say("");
-  $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; renderTray(); hud(); audio();
+  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0;
+  const lv=L(); $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=false;
+  $("kick").textContent=`Level ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; say("");
+  $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio(); music(true);
   spinTo(st.letter, ()=>{
     $("ask").innerHTML=`Name ${NEED} bands or artists starting with <span class="L">${st.letter}</span>`;
-    $("rule").textContent = "Any band or solo artist counts. Kiwi acts score extra, longer names score more, and the faster you clear it, the bigger your time bonus.";
-    renderTags(); st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").focus(); startClock(lv.secs);
+    $("rule").textContent = "Any band or solo artist counts. Longer names score more.";
+    st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").focus(); startClock(lv.secs);
     if(innerWidth<900) $("dialcol").scrollIntoView({block:"start",behavior:"smooth"});
   });
 }
 function endRound(){
-  const left=Math.max(0,Math.ceil((st.end-performance.now())/1000)), n=st.found.filter(f=>!f.term).length, passed=n>=NEED;
-  const tb = passed ? left*TIME_BONUS : 0; st.score+=tb; st.lscore+=tb;
-  stopClock(); st.state="result"; const lv=L();
+  const n=st.found.length, passed=n>=NEED;
+  stopClock(); st.state="result";
   const best=st.found.slice().sort((a,b)=>b.pts-a.pts)[0];
   if(passed){ st.cleared=(st.cleared||[]).filter(x=>x!==st.level).concat(st.level); banner(st.level===LEVELS.length?"Dialed in!":"Level cleared","+"+st.lscore+" points"); chime(); } else { banner("Time!","Not quite"); buzz(); }
   const last=st.level===LEVELS.length;
   $("panel").hidden=false; $("play").hidden=true;
   $("panel").innerHTML = `<h2>${passed?(last?"All five levels cleared!":`Level ${st.level} cleared`):"Not quite"}</h2>
    <p>${passed?(last?"One round left: how well do you know Channeled?":"Nice work. The next level is tougher."):`You needed ${NEED} answers and got ${n}.`}</p>
-   <table class="sc"><tr><td>Letter</td><td>${st.letter}</td></tr><tr><td>Answers</td><td>${n}</td></tr>${passed?`<tr><td>Time bonus</td><td>${left}s left = +${tb}</td></tr>`:""}<tr><td>Points this level</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
-   ${passed?`<p style="margin-top:14px">${last?`Bonus round: name as many Channeled songs as you can in ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`:nextInfo(st.level+1)}</p>`:`<p style="margin-top:14px">Only players who clear all five levels and the Channeled round make the leaderboard.</p>`}
+   <table class="sc"><tr><td>Letter</td><td>${st.letter}</td></tr><tr><td>Answers</td><td>${n}</td></tr><tr><td>Points this level</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
+   ${passed?`<p style="margin-top:14px">${last?`Bonus round: name as many Channeled songs as you can in ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`:nextInfo(st.level+1)}</p>`:""}
    <div class="actions">${passed?`<button class="btn hot" id="next">${last?"Start the Channeled round":"Next level"}</button>`:`<button class="btn hot" id="next">Play again</button>`}</div>`;
   $("next").onclick = () => { if(!passed) return resetGame(true); if(last) return startSongs(); st.level++; startLevel(); };
   $("next").focus();
@@ -497,14 +446,14 @@ function nextInfo(l){ const lv=LEVELS[l-1]; return `Next: ${NEED} answers in ${l
 
 /* ---------- Channeled song round ---------- */
 function startSongs(){
-  st.songMode=true; st.state="spinning"; st.songsFound=[]; st.streak=0; $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=true; $("pu").hidden=true; $("tags").innerHTML=""; hideFlash();
+  st.songMode=true; st.state="spinning"; st.songsFound=[]; $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=true;
   $("kick").textContent="Bonus round"; $("ask").innerHTML=`Name <span class="L">Channeled</span> songs`; $("rule").textContent=`As many as you can in ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`; say(""); $("found").innerHTML=""; hud();
   $("ring").querySelectorAll("text").forEach(t=>t.classList.remove("on")); $("bigL").textContent="?"; $("bigL").classList.add("show"); audio(); chime();
   setTimeout(()=>{ $("bigL").classList.remove("show"); st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").placeholder="Type a Channeled song"; $("inp").focus(); startClock(SONG_ROUND.secs); },1200);
 }
 function submitSong(key){
   let s=SONGKEYS.get(key); if(!s){ let bd=3; for(const [k,v] of SONGKEYS){ const max=k.length>=10?2:k.length>=5?1:0; const d=lev(key,k,max); if(d<=max&&d<bd){bd=d;s=v;} } }
-  if(!s) return wrong("That's not a Channeled song (yet)", false);
+  if(!s) return wrong("That's not a Channeled song (yet)");
   if(st.songsFound.includes(s)) return say(`Already got ${s}`,"info");
   st.songsFound.push(s); st.score+=SONG_ROUND.pts; ding(); say(`${s} +${SONG_ROUND.pts}`,"ok");
   $("found").innerHTML=st.songsFound.slice().reverse().map(x=>`<li class="chip j">${esc(x)}</li>`).join(""); hud();
@@ -512,60 +461,60 @@ function submitSong(key){
 function endSongs(){
   stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
   $("panel").hidden=false; $("play").hidden=true;
-  $("panel").innerHTML=`<h2>You're dialed in</h2><p>You cleared every level and named ${st.songsFound.length} Channeled song${st.songsFound.length===1?"":"s"}. Your score is on the leaderboard.</p>
+  $("panel").innerHTML=`<h2>You're dialed in!</h2><p>You cleared every level and named ${st.songsFound.length} Channeled song${st.songsFound.length===1?"":"s"}.</p>
    <table class="sc"><tr><td>Channeled songs</td><td>${st.songsFound.length} (+${st.songsFound.length*SONG_ROUND.pts})</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
-   <div class="actions"><button class="btn hot" id="next">Play again</button><a class="btn" href="${CONFIG.spotify}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> Listen to Channeled</a></div>`;
-  $("next").onclick=()=>resetGame(true); saveScore();
+   <div id="saveBox"><label for="pname" style="display:block;margin-top:18px;font-weight:700">Put your name on the leaderboard</label>
+   <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="saveBtn"><i class="fa-solid fa-trophy"></i> Save my score</button></div>
+   <p class="namemsg" id="namemsg" role="alert"></p></div>
+   <div class="actions"><button class="btn" id="next">Play again</button></div>`;
+  const save=()=>{ const raw=$("pname").value.trim(), nm=cleanName(raw);
+    if(!nm){ $("namemsg").textContent = raw ? "Pick a different name. Keep it clean, this board is public." : "Type your name first."; $("pname").focus(); return; }
+    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> You're on the leaderboard as ${esc(nm)}.</p>`; saveScore(); };
+  $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
+  $("next").onclick=()=>resetGame(true); setTimeout(()=>$("pname")&&$("pname").focus(),300);
 }
 
 /* ---------- start / rules / reset ---------- */
 function rulesHTML(){
-  return `<ul class="rules">
-   <li>The dial spins and lands on a letter. Name <b>${NEED} bands or solo artists</b> starting with that letter before the clock runs out. Any band or artist counts.</li>
-   <li><b>Longer names score more:</b> ${PTS_PER_LETTER} points per letter. "The" at the start doesn't count, and small typos are forgiven.</li>
-   <li><b>Bonus:</b> answers that fit the round's genre or decade score 50% extra.</li>
-   <li><b>Kiwi bonus:</b> New Zealand bands and artists score an extra ${KIWI} points. Thousands of Kiwi acts count, from Split Enz to Six60.</li>
-   <li><b>Jackpot:</b> one act is hidden each round. Name it for +${JACKPOT}.</li>
-   <li><b>Music terms</b> (riff, tempo, crescendo…) starting with the letter score extra points too.</li>
-   <li><b>Flash</b>: ${FLASH_EVERY} right in a row shows ${FLASH_N} answers for ${FLASH_SECS} seconds and reveals a jackpot letter. <b>Freeze</b>: ${FREEZE.run} names of ${FREEZE.len}+ letters in a row stops the clock for ${FREEZE.secs} seconds. Tap them when you need them.</li>
-   <li><b>Time bonus:</b> clear a level fast and every second left is worth ${TIME_BONUS} points. Wrong answers don't cost you anything, so just keep guessing.</li>
-   <li>Clear all five levels, then name as many <b>Channeled</b> songs as you can to finish and get on the leaderboard.</li></ul>
-   <div class="levels">${LEVELS.map((l,i)=>`<div><b>Level ${i+1}</b><span>${NEED} answers · ${l.secs}s${i===LEVELS.length-1?" · hardest letters":""}</span></div>`).join("")}<div><b>Bonus</b><span>Channeled songs · ${SONG_ROUND.secs}s</span></div></div>`;
+  return `<ul class="rules short">
+   <li>The dial lands on a letter. Name <b>${NEED} bands or artists</b> starting with it in ${LEVELS[0].secs} seconds.</li>
+   <li>Longer names score more. Small typos are fine.</li>
+   <li>Clear all ${LEVELS.length} levels, then name as many <b>Channeled</b> songs as you can.</li></ul>`;
 }
 function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<label for="pname">Your name for the leaderboard</label>
-   <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="start"><i class="fa-solid fa-play"></i> Start</button></div>
-   <p class="namemsg" id="namemsg" role="alert"></p>
-   <h2 style="margin-top:18px">How to play</h2>${rulesHTML()}`;
-  const go=()=>{ const raw=$("pname").value.trim();
-    if(raw && !cleanName(raw)){ $("namemsg").textContent="Pick a different name. Keep it clean, this board is public."; $("pname").focus(); $("pname").select(); return; }
-    st.name=cleanName(raw)||"Player"; st.cleared=[]; st.finished=false; try{localStorage.setItem("dialedin-name",st.name)}catch(e){} audio(); st.level=1; startLevel(); };
-  $("start").onclick=go; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  $("panel").innerHTML=`<div class="actions" style="margin-top:0"><button class="btn hot" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
+  $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
-  stopClock(); $("boardsec").hidden=true; Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),items:[],streak:0,longRun:0,used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false});
+  stopClock(); $("boardsec").hidden=true; Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false,saved:false});
   $("timebar").style.strokeDashoffset=0; $("time").textContent="--"; say(""); hud();
   if(straightIn===true){ st.level=1; startLevel(); } else showStart();
 }
 let rulesOpen=false;
 $("rulesBtn").onclick=()=>{
   if(st.state==="playing"){ // pause while reading
-    const now=performance.now(); st.paused=st.end-now; st.fzLeft=Math.max(0,st.freezeUntil-now); clearInterval(st.timer); st.state="paused"; $("inp").disabled=true;
+    const now=performance.now(); st.paused=st.end-now; clearInterval(st.timer); st.state="paused"; $("inp").disabled=true;
     $("panel").hidden=false; $("panel").innerHTML=`<h2>Paused</h2>${rulesHTML()}<div class="actions"><button class="btn hot" id="resume">Back to the game</button></div>`;
-    $("resume").onclick=()=>{ const n=performance.now(); st.state="playing"; st.end=n+st.paused; st.freezeUntil=n+st.fzLeft; st.last=n; $("panel").hidden=true; $("inp").disabled=false; $("inp").focus(); clearInterval(st.timer); st.timer=setInterval(tick100,100); };
-  } else if(st.state==="start"){ $("pname")&&$("pname").focus(); }
+    $("resume").onclick=()=>{ const n=performance.now(); st.state="playing"; st.end=n+st.paused; $("panel").hidden=true; $("inp").disabled=false; $("inp").focus(); clearInterval(st.timer); st.timer=setInterval(tick100,100); };
+  } else if(st.state==="start"){ $("start")&&$("start").focus(); }
 };
 const soundUI=()=>{ $("soundBtn").innerHTML=`<i class="fa-solid ${st.muted?"fa-volume-xmark":"fa-volume-high"}"></i>`; $("soundBtn").setAttribute("aria-label",st.muted?"Sound off":"Sound on"); };
-$("soundBtn").onclick=()=>{ st.muted=!st.muted; try{localStorage.setItem("dialedin-mute",st.muted?"1":"0")}catch(e){} audio(); soundUI(); };
+$("soundBtn").onclick=()=>{ st.muted=!st.muted; try{localStorage.setItem("dialedin-mute",st.muted?"1":"0")}catch(e){} audio(); soundUI(); music(st.state!=="start"); };
 $("inp").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
 $("inp").addEventListener("input",e=>{ if(norm(e.target.value).includes("wearechanneled")) secret(); });
 $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
 let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); if(typed.endsWith("wearechanneled")) secret(); } });
 
-soundUI(); renderTray(); hud(); showStart();
+// if someone presses play on the Spotify player, the quiet background song stops so they don't clash
+window.onSpotifyIframeApiReady = api => { try{
+  const box=$("spotify"); box.innerHTML='<div id="spEmbed"></div>';
+  api.createController($("spEmbed"), {uri:"spotify:playlist:3KdggaSbc4UaEpfgzHAlhf", width:"100%", height:152}, c => c.addListener("playback_update", e => { spotifyOn = !e.data.isPaused; if(spotifyOn) bgm.pause(); else music(st.state!=="start"); }));
+}catch(e){} };
+{ const sc=document.createElement("script"); sc.src="https://open.spotify.com/embed/iframe-api/v1"; sc.async=true; document.body.appendChild(sc); }
+soundUI(); hud(); showStart();
 })();
 </script>
 </body>
