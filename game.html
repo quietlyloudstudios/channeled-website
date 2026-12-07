@@ -115,6 +115,7 @@ button{font:inherit;color:inherit}
 .panel ul.rules{padding-left:20px;color:var(--mute)}.panel ul.rules li{margin:6px 0}.panel ul.rules b{color:var(--ink)}
 .panel .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .panel label{display:block;font-weight:600;margin-top:14px}
+.namemsg{color:#ff8a87;font-weight:600;margin-top:8px;min-height:1em}
 .panel input.name{display:block;margin-top:8px;width:100%;max-width:340px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;font:600 16px Inter}
 table.sc{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
 table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-child{text-align:right;font-weight:700}
@@ -230,7 +231,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 /* ================= SETTINGS: safe to edit ================= */
 const CONFIG = {
   // Shared leaderboard: paste the Google Apps Script web app link here (see README). Empty = scores stay on this device.
-  boardUrl: "",
+  boardUrl: "https://script.google.com/macros/s/AKfycbzorvvtiDM3X64uQJjU8cDK-MHqtLm1ZWg9YZKcbDLlTbpUVGh5W7dGWxBuOxzH4QI6vQ/exec",
+  boardKey: "dialedin-7Kq2vX9m",
   // Typing "wearechanneled" at any time sends the player here. Empty = shows a "secret found" message instead.
   secretUrl: "",
   spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"
@@ -349,11 +351,28 @@ function hud(){
   $("stk").textContent = `Streak ${st.streak}` + (st.streak ? ` · next Flash at ${(Math.floor(st.streak/FLASH_EVERY)+1)*FLASH_EVERY}` : "");
   $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip ${f.jack?"j":f.bonus?"b":f.term?"t":""}">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
 }
-function renderBoardLocal(rows, note){ $("board").innerHTML = rows.length ? rows.slice(0,20).map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join("") : `<li class="empty" style="counter-increment:none">No champions yet. Be the first.</li>`; if(note) $("boardNote").textContent=note; }
+function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n)); $("board").innerHTML = rows.length ? rows.slice(0,20).map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join("") : `<li class="empty" style="counter-increment:none">No champions yet. Be the first.</li>`; if(note) $("boardNote").textContent=note; }
 
 /* ---------- leaderboard ---------- */
-const BAD = /fuck|shit|cunt|nigg|fag|bitch|wank|twat|dick|cock|pussy|rape|nazi|hitler/i;
-const cleanName = n => { n=String(n||"").replace(/[^\p{L}\p{N} .'_-]/gu,"").trim().slice(0,16); return (!n||BAD.test(n)) ? "Player" : n; };
+/* Clean-names filter. BAD_IN is caught anywhere in a name (even spaced out or with 4=a, 0=o, $=s etc.).
+   BAD_WORD is caught only as a whole word, so real names like Cassie, Hancock or Dickens still work. */
+const BAD_IN = "fuck fuk fck fvck phuck shit sh1t cunt kunt nigg nigga niger fagg faggot bitch biatch wank twat pussy nazi hitler whore slut porn penis vagina dildo asshole arsehole bastard bollock bugger jizz spunk retard spastic tranny blowjob handjob rimjob orgasm horny milf pedo paedo incest motherf cocksuck dickhead dickhed knobhead bellend tosser wanker boob titties clitoris clit cum5 kkk heil jihad terrorist molest semen sperm erection boner".split(" ");
+const BAD_WORD = "ass arse arses anal anus cum cock cocks dick dicks tit tits fag fags dyke homo coon kike chink paki gook spic wop sex sexy piss prick knob shag nonce poo poop crap butt butthole nob scrote 69 420 hoe hoes thot gay lesbo tard spaz nazis rape raped rapes raping rapist rapists isis".split(" ");
+const LEET = {"0":"o","1":"i","!":"i","|":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","+":"t","8":"b","9":"g","2":"z","€":"e","£":"l"};
+function nameForms(raw){
+  const base = String(raw||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const leet = base.replace(/[0-9!|@$+€£]/g, c => LEET[c]||c);
+  const words = leet.split(/[^a-z0-9]+/).filter(Boolean), keep = base.split(/[^a-z0-9]+/).filter(Boolean);
+  const squash = t => t.replace(/[^a-z0-9]/g,""), one = t => t.replace(/(.)\1+/g,"$1"), two = t => t.replace(/(.)\1{2,}/g,"$1$1");
+  const joined = squash(leet), joinedRaw = squash(base);
+  return { strings:[joined, one(joined), two(joined), joinedRaw], words:[...words, ...words.map(one), ...words.map(two), ...keep, joined, two(joined), one(joined)] };
+}
+function isBadName(raw){
+  const f = nameForms(raw);
+  if (f.strings.some(t => BAD_IN.some(b => t.includes(b)))) return true;
+  return f.words.some(w => BAD_WORD.includes(w));
+}
+const cleanName = n => { n=String(n||"").replace(/[^\p{L}\p{N} .'_-]/gu,"").replace(/\s+/g," ").trim().slice(0,16); return (!n||isBadName(n)) ? "" : n; };
 function localBoard(){ try{ return JSON.parse(localStorage.getItem("dialedin-board")||"[]"); }catch(e){ return []; } }
 async function loadBoard(me){
   if(CONFIG.boardUrl){
@@ -361,10 +380,12 @@ async function loadBoard(me){
   }
   const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : "Clear all five levels and the Channeled song round to get on the board. (Scores on this device.)");
 }
+async function proof(n,s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n+"|"+s+"|"+CONFIG.boardKey)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return ""; } }
 async function saveScore(){
-  const me={n:cleanName(st.name), s:st.score, t:Date.now()};
+  if(!st.finished || !st.cleared || st.cleared.length!==LEVELS.length) return loadBoard();
+  const me={n:cleanName(st.name)||"Player", s:st.score, t:Date.now()};
   const rows=localBoard(); rows.push(me); rows.sort((a,b)=>b.s-a.s); try{ localStorage.setItem("dialedin-board",JSON.stringify(rows.slice(0,50))); }catch(e){}
-  if(CONFIG.boardUrl){ try{ await fetch(CONFIG.boardUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({n:me.n,s:me.s})}); }catch(e){} setTimeout(()=>loadBoard(me),1500); }
+  if(CONFIG.boardUrl){ try{ await fetch(CONFIG.boardUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({n:me.n,s:me.s,l:st.cleared.length,p:await proof(me.n,me.s)})}); }catch(e){} setTimeout(()=>loadBoard(me),1500); }
   else loadBoard(me);
 }
 
@@ -456,7 +477,7 @@ function startLevel(){
 function endRound(){
   stopClock(); st.state="result"; const lv=L(), passed=st.lscore>=lv.target, n=st.found.filter(f=>!f.term).length;
   const best=st.found.slice().sort((a,b)=>b.pts-a.pts)[0];
-  if(passed){ banner(st.level===LEVELS.length?"Dialed in!":"Level cleared","+"+st.lscore+" points"); chime(); } else { banner("Time!","Not quite"); buzz(); }
+  if(passed){ st.cleared=(st.cleared||[]).filter(x=>x!==st.level).concat(st.level); banner(st.level===LEVELS.length?"Dialed in!":"Level cleared","+"+st.lscore+" points"); chime(); } else { banner("Time!","Not quite"); buzz(); }
   const last=st.level===LEVELS.length;
   $("panel").hidden=false; $("play").hidden=true;
   $("panel").innerHTML = `<h2>${passed?(last?"All five levels cleared!":`Level ${st.level} cleared`):"Not quite"}</h2>
@@ -484,7 +505,7 @@ function submitSong(key){
   $("found").innerHTML=st.songsFound.slice().reverse().map(x=>`<li class="chip j">${esc(x)}</li>`).join(""); hud();
 }
 function endSongs(){
-  stopClock(); st.state="done"; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
+  stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
   $("panel").hidden=false; $("play").hidden=true;
   $("panel").innerHTML=`<h2>You're dialed in</h2><p>You cleared every level and named ${st.songsFound.length} Channeled song${st.songsFound.length===1?"":"s"}. Your score is on the leaderboard.</p>
    <table class="sc"><tr><td>Channeled songs</td><td>${st.songsFound.length} (+${st.songsFound.length*SONG_ROUND.pts})</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
@@ -509,13 +530,15 @@ function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
   $("panel").innerHTML=`<h2>How to play</h2>${rulesHTML()}
-   <label for="pname">Your name for the leaderboard</label><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name">
+   <label for="pname">Your name for the leaderboard</label><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><p class="namemsg" id="namemsg" role="alert"></p>
    <div class="actions"><button class="btn hot" id="start"><i class="fa-solid fa-play"></i> Start</button></div>`;
-  const go=()=>{ st.name=cleanName($("pname").value)||"Player"; try{localStorage.setItem("dialedin-name",st.name)}catch(e){} audio(); st.level=1; startLevel(); };
+  const go=()=>{ const raw=$("pname").value.trim();
+    if(raw && !cleanName(raw)){ $("namemsg").textContent="Pick a different name. Keep it clean, this board is public."; $("pname").focus(); $("pname").select(); return; }
+    st.name=cleanName(raw)||"Player"; st.cleared=[]; st.finished=false; try{localStorage.setItem("dialedin-name",st.name)}catch(e){} audio(); st.level=1; startLevel(); };
   $("start").onclick=go; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
 }
 function resetGame(straightIn){
-  stopClock(); Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),items:[],streak:0,longRun:0,used:new Set(),state:"start",songMode:false,songsFound:[]});
+  stopClock(); Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),items:[],streak:0,longRun:0,used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false});
   $("timebar").style.strokeDashoffset=0; $("time").textContent="--"; say(""); hud();
   if(straightIn===true){ st.level=1; startLevel(); } else showStart();
 }
