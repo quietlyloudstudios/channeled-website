@@ -389,19 +389,31 @@ function isBadName(raw){
 const cleanName = n => { const raw=String(n||"").normalize("NFKC"); n=raw.replace(/[^\p{Script=Latin}\p{N} .'_-]/gu,"").replace(/\s+/g," ").trim().slice(0,16); if(n.replace(/\s/g,"").length < raw.replace(/\s/g,"").length) return ""; return (!n||n.length<2||isBadName(n)) ? "" : n; };
 function localBoard(){ try{ return JSON.parse(localStorage.getItem("dialedin-board")||"[]"); }catch(e){ return []; } }
 async function loadBoard(me){
+  const note="Play a game and save your score. The top 3 make the board.";
   if(CONFIG.boardUrl){
-    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now()); const rows=await r.json(); renderBoardLocal(rows.map(x=>({n:x.n,s:+x.s,me:me&&x.n===me.n&&+x.s===me.s})), "Play a game and save your score. The top 3 make the board."); return; }catch(e){}
+    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); let rows=(await r.json()).map(x=>({n:x.n,s:+x.s}));
+      let found=false; rows.forEach(x=>{ if(me && !found && x.n===me.n && x.s===me.s){ x.me=true; found=true; } });
+      if(me && !found){ rows.push({n:me.n,s:me.s,me:true}); rows.sort((a,b)=>b.s-a.s); }   // show your score right away, even before Google has saved it
+      renderBoardLocal(rows, note); return found; }catch(e){}
   }
-  const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : "Play a game and save your score. The top 3 make the board. (Scores on this device.)");
+  const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : note+" (Scores on this device.)");
+  return true;
 }
 async function proof(n,s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n+"|"+s+"|"+CONFIG.boardKey)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return ""; } }
+// put the player's score on the board at once, while it is still being saved
+function boardShowMe(me){
+  const rows=[...$("board").querySelectorAll("li:not(.open)")].map(li=>({n:li.querySelector(".n").textContent,s:+li.querySelector(".s").textContent}));
+  rows.push({n:me.n,s:me.s,me:true}); rows.sort((a,b)=>b.s-a.s); renderBoardLocal(rows);
+}
 async function saveScore(){
   if(!(st.finished || st.state==="over") || !(st.score>0)) return;
   if(st.saved) return; st.saved=true;
   const me={n:cleanName(st.name)||"Player", s:st.score, t:Date.now()};
-  setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),2500);
+  setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),1200);
   const rows=localBoard(); rows.push(me); rows.sort((a,b)=>b.s-a.s); try{ localStorage.setItem("dialedin-board",JSON.stringify(rows.slice(0,50))); }catch(e){}
-  if(CONFIG.boardUrl){ try{ await fetch(CONFIG.boardUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({n:me.n,s:me.s,l:st.cleared.length,p:await proof(me.n,me.s)})}); }catch(e){} setTimeout(()=>loadBoard(me),1500); }
+  boardShowMe(me);
+  if(CONFIG.boardUrl){ try{ await fetch(CONFIG.boardUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({n:me.n,s:me.s,l:st.cleared.length,p:await proof(me.n,me.s)})}); }catch(e){}
+    for(const wait of [1500,3000,5000,8000]){ await new Promise(r=>setTimeout(r,wait)); if(await loadBoard(me)) break; } }
   else loadBoard(me);
 }
 
