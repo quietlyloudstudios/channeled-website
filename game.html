@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dial Tone | Channeled</title>
-<meta name="description" content="Dial Tone: the Channeled music game. Spin the dial and name as many bands or artists as you can before the clock runs out.">
-<meta property="og:title" content="Dial Tone | Channeled">
-<meta property="og:description" content="Spin the dial and name the bands. Play Dial Tone, the Channeled music game.">
+<title>Channel Surf | Channeled</title>
+<meta name="description" content="Channel Surf: the Channeled music game. Spin the dial and name as many bands or artists as you can before the clock runs out.">
+<meta property="og:title" content="Channel Surf | Channeled">
+<meta property="og:description" content="Spin the dial and name the bands. Play Channel Surf, the Channeled music game.">
 <meta property="og:url" content="https://www.channelednz.com/game">
 <link rel="canonical" href="https://www.channelednz.com/game">
 <meta property="og:image" content="https://www.channelednz.com/media/share.jpg?v=3">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-/* Dial Tone: the Channeled music game. Same colours and fonts as the main site. */
+/* Channel Surf: the Channeled music game. Same colours and fonts as the main site. */
 :root{color-scheme:dark;--bg:#0f0d12;--bg2:#17141c;--bg3:#1f1b26;--line:#2a2531;--ink:#f3efe8;--mute:#a59fae;--hot:#e92f2d;--blue:#9d2bff;--ok:#5fd38d;--disp:"Archivo",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;
@@ -43,7 +43,7 @@ button{font:inherit;color:inherit}
 .title{text-align:center;padding:28px 0 6px}
 .title h1{font-size:clamp(40px,7vw,78px);text-transform:uppercase}
 .title h1 span{color:var(--hot)}
-.title h1 .logo{display:block;margin:0 auto;width:min(460px,84vw);height:auto}
+.title h1 .logo{display:block;margin:0 auto;width:min(520px,86vw);height:auto}
 .title p{color:var(--mute);margin:8px 0 0}
 .stage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding:24px 0 40px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}.dialcol{max-width:380px;margin:0 auto;width:100%}}
@@ -54,6 +54,10 @@ button{font:inherit;color:inherit}
 .ring-letters{transition:transform 3.2s cubic-bezier(.12,.72,.1,1);transform-origin:200px 200px}
 .ring-letters text{font-family:var(--disp);font-stretch:110%;font-weight:800;font-size:19px;fill:var(--mute);text-anchor:middle;dominant-baseline:central}
 .ring-letters text.on{fill:#fff}
+.ring-genres{transition:transform 3.2s cubic-bezier(.12,.72,.1,1);transform-origin:200px 200px}
+.ring-genres text{font-family:var(--disp);font-stretch:90%;font-weight:700;font-size:9.5px;letter-spacing:.02em;text-transform:uppercase;fill:#6f6878;text-anchor:middle;dominant-baseline:central}
+.ring-genres text.on{fill:#ffd166}
+#rule .gb{color:#ffd166}.chip.gb{border-color:#ffd166}.chip.gb small{color:#ffd166}
 .timebar{transition:stroke .3s;stroke:var(--hot)}
 .frozen .timebar{stroke:var(--blue)}
 .low .timebar{animation:pulse .5s infinite alternate}
@@ -129,6 +133,7 @@ button{font:inherit;color:inherit}
 .panel .bigask{font-family:var(--disp);font-stretch:110%;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:0;color:var(--ink)}
 .panel .bigask b{color:var(--hot)}.bigsub{color:var(--mute);margin:8px 0 0;font-size:16px}
 .btn.big{font-size:20px;padding:16px 40px}
+.nowplaying{margin:14px 0 4px}.nowplaying iframe{width:100%;border:0;border-radius:12px;display:block}
 .share{margin-top:24px;padding:18px;border-radius:16px;background:rgb(233 47 45 / .08);border:1px solid rgb(233 47 45 / .35);text-align:left}
 .share h3{font-size:20px;margin:0}.share p{color:var(--mute);margin:6px 0 12px}.share #shareBtn{margin-bottom:10px}
 .share .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
@@ -175,7 +180,7 @@ table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-c
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:22px clamp(16px,4vw,40px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){
  .top{padding:10px 14px}.brand{font-size:16px}.brand img{height:26px}.top .btn.sm span{display:none}.top .btn.sm{padding:0 14px}.iconbtn{width:38px;height:38px}
- .title{padding:14px 0 0}.title h1{font-size:40px}.title h1 .logo{width:min(300px,80vw)}.title p{font-size:14px}
+ .title{padding:14px 0 0}.title h1{font-size:40px}.title h1 .logo{width:min(330px,84vw)}.title p{font-size:14px}
  body.playing .title{display:none}
  .stage{padding-top:12px;gap:14px}
  .dialcol{max-width:230px}.clock{margin-top:6px}.clock b{font-size:32px}
@@ -198,7 +203,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 </header>
 
 <div class="wrap">
- <div class="title"><h1><img class="logo" src="game/dial-tone-logo.png" alt="Dial Tone" width="871" height="310"></h1><p>Spin the dial. Name as many bands or artists as you can before the clock runs out.</p></div>
+ <div class="title"><h1><img class="logo" src="game/channel-surf-logo.png" alt="Channel Surf" width="900" height="440"></h1><p>Spin the dial. Name as many bands or artists as you can before the clock runs out.</p></div>
 
  <main class="stage">
   <section class="dialcol" id="dialcol" aria-label="The dial">
@@ -209,6 +214,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
      <circle class="timebar" id="timebar" cx="200" cy="200" r="190" fill="none" stroke-width="8" stroke-linecap="round" transform="rotate(-90 200 200)" stroke-dasharray="1193.8" stroke-dashoffset="0"/>
      <g class="ring-letters" id="ring"></g>
      <circle cx="200" cy="200" r="132" fill="none" stroke="#2a2531" stroke-width="1.5"/>
+     <g class="ring-genres" id="gring"></g>
+     <path d="M200 70 L194 60 L206 60 Z" fill="#ffd166"/>
      <path d="M200 6 L188 -14 L212 -14 Z" fill="#e92f2d" transform="translate(0 22)"/>
     </svg>
     <div class="hub"><img src="game/nn-red.png" alt="Channeled"></div>
@@ -254,7 +261,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
  <div id="spotify"><iframe title="Channeled on Spotify" src="https://open.spotify.com/embed/playlist/3KdggaSbc4UaEpfgzHAlhf?utm_source=generator&theme=0" height="80" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
 </section>
 <div class="banner" id="banner"><b></b><span></span></div>
-<footer><span>Dial Tone · Game designed by Ben Ruegg</span><span>© 2026 Channeled. All rights reserved.</span></footer>
+<footer><span>Channel Surf · Game designed by Ben Ruegg</span><span>© 2026 Channeled. All rights reserved.</span></footer>
 
 <script src="game/data.js"></script>
 <script>
@@ -273,7 +280,7 @@ const CONFIG = {
 const LEVELS = [ {secs:30}, {secs:30}, {secs:30} ];
 const EASY = "SBMTCPDRGLHFKA", BONUS2 = "ENWJOI", BONUS3 = "ZYUVQX";
 const BONUS_CHANCE = 0.4;   // rounds 2 and 3; round 1 is always an easy letter
-const SONG_ROUND = {secs:30, pts:300, need:3};   // then name 3 Channeled songs
+const SONG_ROUND = {secs:30, pts:300, need:1};   // then name a Channeled song, and it plays
 // Every Channeled song (from Spotify). Brackets and "Extended" are ignored when matching.
 const SONGS = ["Come Home","Prophets and Media","Bring It Back","Deeper","Just Say It!","Slow But Steady","Open Up","Your Way","No More","When We're Gone","After We're Gone","The Storm","Savage Dream","Angel","The End","Channeled","Remember","If I Had A DeLorean","The Taste Of Blood","After","Beyond The Realm Of Being","Maverick","Again","Good Love","Interpretation","In The Interest Of The Quantum Realm","Perception","Way Beyond The Realm Of Being","I Heard Her Sing","I Can't Quite Put My Finger On It","On The Flipside","A Conversation With You","When You Just Can't Turn The Volume Down","The Gap Between Thoughts","Is That Glass?","Isolation","Where Did It All Go Wrong?","In Some Other Universe","Just A Minute, Please","Inside The Light","Yeah, I Figured","Stuck In Reverse","Out Into The Wild","It's Possible","Build It Up","My Song For You","Focused","The Explorer","Young Adult","Jayrilla"];
 if (/[?&]test=1\b/.test(location.search)) { LEVELS.forEach(l=>l.secs=8); SONG_ROUND.secs=8; }   // quick test mode: short clocks only
@@ -289,9 +296,18 @@ const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"
 const words = s => String(s).replace(/^\s*the\s+/i,"").trim().split(/\s+/).filter(Boolean);
 
 /* ---------- data ---------- */
+// A name counts for its first word, the word after "A"/"An" (A Perfect Circle = A or P), or its last word (Taylor Swift = T or S).
+// "The" is already ignored, so The Beatles = B.
+function lettersFor(name, key){
+  const w = String(name).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/^\s*the\s+/,"").split(/[^a-z0-9]+/).filter(Boolean);
+  const L = new Set([key[0]]);
+  if (w.length>1 && (w[0]==="a"||w[0]==="an")) L.add(w[1][0]);
+  if (w.length>1) { const last=w[w.length-1]; if(!["and","band","jr","sr","ii","iii"].includes(last) && last.length>1) L.add(last[0]); }
+  return [...L].join("");
+}
 const D = window.DIALED || {acts:"",terms:"",genres:[]};
 const GENRES = D.genres || [];
-const ACTS = D.acts.split("\n").filter(Boolean).map((line,i)=>{ const [name,y,g,al,k]=line.split("|"); const key=norm(name); return {name,key,y:+y||0,g:parseInt(g||"0",36),rank:i,first:key[0],multi:words(name).length>=2,al:(al||"").split(";").filter(Boolean),kiwi:k==="k"}; }).filter(a=>a.key);
+const ACTS = D.acts.split("\n").filter(Boolean).map((line,i)=>{ const [name,y,g,al,k]=line.split("|"); const key=norm(name); return {name,key,y:+y||0,g:parseInt(g||"0",36),rank:i,first:key[0],letters:lettersFor(name,key),multi:words(name).length>=2,al:(al||"").split(";").filter(Boolean),kiwi:k==="k"}; }).filter(a=>a.key);
 const BYKEY = new Map(); ACTS.forEach(a=>{ if(!BYKEY.has(a.key)) BYKEY.set(a.key,a); });
 ACTS.forEach(a=>a.al.forEach(x=>{ const k=norm(x); if(k&&!BYKEY.has(k)) BYKEY.set(k,a); }));
 [["tswift","Taylor Swift"],["swifty","Taylor Swift"]].forEach(([k,n])=>{ const a=BYKEY.get(norm(n)); if(a&&!BYKEY.has(k)) BYKEY.set(k,a); });   // other names (RHCP, 2Pac, Miley...)
@@ -328,6 +344,11 @@ const ding = () => { tone(880,.12,.16); tone(1320,.14,.12,"triangle",.07); };
 
 /* ---------- dial ---------- */
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), STEP = 360/26;
+const GENRE_BONUS = 50;
+const WHEEL = [["Rock",["Rock","Grunge","Metal","Punk"]],["Pop",["Pop"]],["Hip hop",["Hip hop"]],["Metal",["Metal"]],["Punk",["Punk"]],["Electronic",["Electronic"]],["Indie",["Indie & alternative"]],["Country",["Country & folk"]],["R&B",["Soul & R&B"]],["Reggae",["Reggae & ska"]],["Jazz",["Jazz"]],["Blues",["Blues"]]]
+  .map(([n,gs])=>({n, mask:gs.reduce((m,g)=>{ const i=GENRES.indexOf(g); return i<0?m:m|(1<<i); },0)}));
+const GSTEP = 360/WHEEL.length;
+$("gring").innerHTML = WHEEL.map((w,i)=>{ const a=(i*GSTEP-90)*Math.PI/180, x=200+113*Math.cos(a), y=200+113*Math.sin(a); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${(i*GSTEP).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" data-g="${i}">${esc(w.n)}</text>`; }).join("");
 $("ring").innerHTML = ABC.map((l,i)=>{ const a=(i*STEP-90)*Math.PI/180, x=200+162*Math.cos(a), y=200+162*Math.sin(a); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${(i*STEP).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" data-l="${l}">${l}</text>`; }).join("")
   + ABC.map((l,i)=>{ const a=((i+.5)*STEP-90)*Math.PI/180; return `<line x1="${200+145*Math.cos(a)}" y1="${200+145*Math.sin(a)}" x2="${200+178*Math.cos(a)}" y2="${200+178*Math.sin(a)}" stroke="#2a2531" stroke-width="1.5"/>`; }).join("");
 function spinTo(letter, done){
@@ -336,8 +357,10 @@ function spinTo(letter, done){
   $("ring").querySelectorAll("text").forEach(t=>t.classList.remove("on"));
   $("bigL").classList.remove("show"); $("dial").classList.add("spinning");
   $("ring").style.transform = `rotate(${st.rot}deg)`;
+  $("gring").querySelectorAll("text").forEach(t=>t.classList.remove("on"));
+  if(st.genre!=null){ const gw=((-st.genre*GSTEP)%360+360)%360, gc=(((st.grot||0)%360)+360)%360; st.grot=(st.grot||0) - 360*2 - ((gc-gw+360)%360); $("gring").style.transform=`rotate(${st.grot}deg)`; }
   let t=0, gap=40; const clicks=()=>{ if(t>3000) return; click(); t+=gap; gap*=1.11; setTimeout(clicks,gap); }; clicks();
-  setTimeout(()=>{ $("dial").classList.remove("spinning"); const el=$("ring").querySelector(`[data-l="${letter}"]`); if(el) el.classList.add("on"); $("bigL").textContent=letter; $("bigL").classList.add("show"); ding(); setTimeout(()=>$("bigL").classList.remove("show"),1100); done&&done(); }, 3250);
+  setTimeout(()=>{ $("dial").classList.remove("spinning"); const el=$("ring").querySelector(`[data-l="${letter}"]`); if(el) el.classList.add("on"); if(st.genre!=null){ const ge=$("gring").querySelector(`[data-g="${st.genre}"]`); if(ge) ge.classList.add("on"); } $("bigL").textContent=letter; $("bigL").classList.add("show"); ding(); setTimeout(()=>$("bigL").classList.remove("show"),1100); done&&done(); }, 3250);
 }
 
 /* ---------- helpers ---------- */
@@ -352,12 +375,14 @@ function pickRound(){
   if(st.level>1 && Math.random()<BONUS_CHANCE) set = Math.random()<0.5 ? BONUS2 : BONUS3;
   let best=null;
   for(const letter of shuffle(set.split("")).filter(l=>!st.used.has(l))){
-    const pool = ACTS.filter(a=>a.first===letter.toLowerCase());
+    const pool = ACTS.filter(a=>a.letters.includes(letter.toLowerCase()));
     if(pool.length>=20){ best={letter,pool}; break; }
     if(!best || pool.length>best.pool.length) best={letter,pool};
   }
   st.letter=best.letter; st.used.add(best.letter); st.answers=best.pool; st.aset=new Set(best.pool.map(a=>a.key));
   st.mult = BONUS3.includes(st.letter) ? 3 : BONUS2.includes(st.letter) ? 2 : 1;
+  const okG = WHEEL.map((w,i)=>({i,n:st.answers.filter(a=>a.g&w.mask).length})).filter(x=>x.n>=8);
+  st.genre = okG.length ? okG[Math.floor(Math.random()*okG.length)].i : Math.floor(Math.random()*WHEEL.length);
 }
 
 /* ---------- rendering ---------- */
@@ -368,7 +393,7 @@ function hud(){
   $("foundN").textContent = n;
   $("pts").innerHTML = `<b>${n}</b> answer${n===1?"":"s"} this round`;
   $("cnt").textContent = `${st.lscore} points`;
-  $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
+  $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip${f.gb?" gb":""}">${esc(f.name)} <small>+${f.pts}${f.gb?" ★":""}</small></li>`).join("");
 }
 function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n) && !/^tester\b/i.test(String(r.n).trim())).slice(0,3); let h = rows.map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join(""); for(let i=rows.length;i<3;i++) h+= i===0 ? `<li class="open first"><span class="n">Be the first!</span><span class="s">—</span></li>` : `<li class="open"><span class="n">—</span><span class="s">—</span></li>`; $("board").innerHTML=h; if(note) $("boardNote").textContent=note; }
 
@@ -448,7 +473,7 @@ function startClock(secs){ st.end=performance.now()+secs*1000; st.sec=-1; clearI
 function stopClock(){ clearInterval(st.timer); $("dialcol").classList.remove("low"); $("inp").disabled=true; $("go").disabled=true; $("inp").blur(); }
 
 /* ---------- answering ---------- */
-function secret(){ stopClock(); st.state="secret"; if(CONFIG.secretUrl){ location.href=CONFIG.secretUrl; return; } banner("You found it","We are Channeled"); $("panel").hidden=false; $("panel").innerHTML=`<h2>You found the secret</h2><p>Something special is coming here soon. Keep it to yourself.</p><div class="actions"><button class="btn hot" id="again">Play Dial Tone</button></div>`; $("again").onclick=resetGame; }
+function secret(){ stopClock(); st.state="secret"; if(CONFIG.secretUrl){ location.href=CONFIG.secretUrl; return; } banner("You found it","We are Channeled"); $("panel").hidden=false; $("panel").innerHTML=`<h2>You found the secret</h2><p>Something special is coming here soon. Keep it to yourself.</p><div class="actions"><button class="btn hot" id="again">Play Channel Surf</button></div>`; $("again").onclick=resetGame; }
 function wrong(text){ buzz(); say(text,"bad"); }
 function submit(){
   if(st.state!=="playing") return;
@@ -461,25 +486,25 @@ function submit(){
   if(!a || !st.aset.has(a.key)) { const f=fuzzy(key, st.answers); if(f) a=f; }
   if(a && st.aset.has(a.key)){
     if(st.fset.has(a.key)) return say(`Already got ${a.name}`,"info");
-    const pts=ptsFor(a); st.fset.add(a.key); st.found.push({name:a.name,pts}); st.score+=pts; st.lscore+=pts;
-    say(`${a.name} +${pts}`,"ok"); ding(); hud();
+    const gb = (st.genre!=null && (a.g & WHEEL[st.genre].mask)) ? GENRE_BONUS : 0; const pts=ptsFor(a)+gb; st.fset.add(a.key); st.found.push({name:a.name,pts,gb}); st.score+=pts; st.lscore+=pts; if(gb) st.lg=(st.lg||0)+1;
+    say(gb?`${a.name} +${pts} (${WHEEL[st.genre].n} bonus!)`:`${a.name} +${pts}`,"ok"); ding(); hud();
     return;
   }
-  if(key[0]!==want) return wrong(`It has to start with ${st.letter}`);
+  { const hit=BYKEY.get(key); if(hit && !hit.letters.includes(want)) return wrong(`${hit.name} doesn't start with ${st.letter}`); if(!hit && key[0]!==want) return wrong(`It has to start with ${st.letter}`); }
   wrong(`We don't know ${raw}. Check the spelling or try another`);
 }
 
 /* ---------- rounds ---------- */
 function startLevel(){
-  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0;
+  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0; st.lg=0;
   const lv=L(); $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=false;
   $("kick").textContent=`Round ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; say("");
   $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio();
   spinTo(st.letter, ()=>{
     $("ask").innerHTML=`Bands &amp; artists starting with <span class="L big">${st.letter}</span>`;
-    const ex = (st.answers.filter(a=>/^the /i.test(a.name) && a.name.length<22).sort((a,b)=>a.rank-b.rank)[0]||{}).name;
-    const tip = `Type as many as you can. Bands with "The" count too${ex?`: <b>${esc(ex)}</b> counts for ${st.letter}`:""}.`;
-    $("rule").innerHTML = (st.mult>1 ? `<b class="bonus">Bonus round! Hard letter, so every answer is worth ${st.mult===3?"TRIPLE":"DOUBLE"} points.</b><br>` : "") + tip;
+    const tip = `Type as many as you can. First or last word counts (Taylor Swift = T or S), and "The" doesn't matter.`;
+    const g = st.genre!=null ? `<b class="gb">★ Genre bonus: ${esc(WHEEL[st.genre].n)} acts get +${GENRE_BONUS} extra.</b><br>` : "";
+    $("rule").innerHTML = (st.mult>1 ? `<b class="bonus">Bonus round! Hard letter, so every answer is worth ${st.mult===3?"TRIPLE":"DOUBLE"} points.</b><br>` : "") + g + tip;
     if(st.mult>1) banner("Bonus round!", (st.mult===3?"Triple":"Double")+" points");
     st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").focus(); startClock(lv.secs);
     if(innerWidth<900) $("dialcol").scrollIntoView({block:"start",behavior:"smooth"});
@@ -495,8 +520,8 @@ function endRound(){
   $("panel").hidden=false; $("play").hidden=true;
   $("panel").innerHTML = `<h2>${last?"All three rounds done!":`Round ${st.level} done`}</h2>
    <p>${n>=10?"Huge round!":n>=5?"Nice work.":n>0?(st.mult>1?"Tough letter, but bonus points!":"Every answer counts."):"Tough one. Next letter should be kinder."}</p>
-   <table class="sc"><tr><td>Letter</td><td>${st.letter}${st.mult>1?` (bonus x${st.mult})`:""}</td></tr><tr><td>Answers</td><td>${n}</td></tr><tr><td>Points this round</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
-   <p style="margin-top:14px">${last?`Last round: name ${SONG_ROUND.need} Channeled songs in ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`:`Next: round ${st.level+1}, another letter, another ${LEVELS[st.level].secs} seconds.`}</p>
+   <table class="sc"><tr><td>Letter</td><td>${st.letter}${st.mult>1?` (bonus x${st.mult})`:""}</td></tr><tr><td>Answers</td><td>${n}</td></tr><tr><td>Genre bonus (${esc(WHEEL[st.genre].n)})</td><td>${st.lg||0} answer${st.lg===1?"":"s"}</td></tr><tr><td>Points this round</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
+   <p style="margin-top:14px">${last?`Last round: name a Channeled song in ${SONG_ROUND.secs} seconds. Get it right and it plays!`:`Next: round ${st.level+1}, another letter, another ${LEVELS[st.level].secs} seconds.`}</p>
    <div class="actions"><button class="btn hot" id="next">${last?"Start the Channeled round":"Next round"}</button></div>`;
   $("next").onclick = () => { if(last) return startSongs(); st.level++; startLevel(); };
   $("next").focus();
@@ -505,8 +530,8 @@ function endRound(){
 /* ---------- Channeled song round ---------- */
 function startSongs(){
   st.songMode=true; st.state="spinning"; st.songsFound=[]; $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=true;
-  $("kick").textContent="Bonus round"; $("ask").innerHTML=`Name ${SONG_ROUND.need} <span class="L">Channeled</span> songs`; $("rule").textContent=`You have ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`; say(""); $("found").innerHTML=""; hud();
-  $("ring").querySelectorAll("text").forEach(t=>t.classList.remove("on")); $("bigL").textContent="?"; $("bigL").classList.add("show"); audio(); chime();
+  $("kick").textContent="Bonus round"; $("ask").innerHTML=`Name a <span class="L">Channeled</span> song`; $("rule").textContent=`You have ${SONG_ROUND.secs} seconds. Get it right for ${SONG_ROUND.pts} points and we'll play it for you.`; say(""); $("found").innerHTML=""; hud();
+  $("ring").querySelectorAll("text").forEach(t=>t.classList.remove("on")); $("gring").querySelectorAll("text").forEach(t=>t.classList.remove("on")); $("bigL").textContent="?"; $("bigL").classList.add("show"); audio(); chime();
   setTimeout(()=>{ $("bigL").classList.remove("show"); st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").placeholder="Type a Channeled song"; $("inp").focus(); startClock(SONG_ROUND.secs); },1200);
 }
 function submitSong(key){
@@ -517,6 +542,20 @@ function submitSong(key){
   $("found").innerHTML=st.songsFound.slice().reverse().map(x=>`<li class="chip j">${esc(x)}</li>`).join(""); hud();
   if(st.songsFound.length>=SONG_ROUND.need){ st.state="clearing"; $("inp").disabled=true; setTimeout(endSongs,800); }
 }
+/* ---------- play the song they named (Spotify) ---------- */
+const TRACKS = {"come home":"6Z3dHCorfbpXpbXmNt6L6Z","maverick":"1yuaeqISHOi4sG10Co19WV","the gap between thoughts":"1ORFoTvEzWyMGpOwE0QLMw","isolation":"3WaQprIUl2ewEipeonnp30","when you just can't turn the volume down":"7rJFHtHlJHblkfAXT7RvP8","is that glass?":"4iQuwm5dROxAzEHcWfoXxe","inside the light":"4P07Ivp6lpAsypNNnZ3mFy","interpretation":"0sj0hUbvz5E3tslDH8CCvk","slow but steady":"3LwwrF2UccjYk81idSpnSL","deeper":"2aByu3ykqshbwk7u32lHuC","when we're gone":"4AywHtVCzqx7D49R9mDWrB","angel":"7A02BdUbbMy1TFMxZNssK6","jayrilla":"4wWrnk0GNTGoTZVUj7NkvA","prophets and media":"17Irt6Fxi40mxaEoFli9YI","bring it back":"1ltP5XJwDWxARoSTRRBOSl","no more":"0zPveTBDlgKxmTUvKk6Le1","savage dream":"0FWdsMuQjptLWLY56rvFTF","the taste of blood":"4JHBP5yseTCNmSJyOsHOz8","on the flipside":"0SxFiASfEt3lkcKfVD5nA8","beyond the realm of being":"51ZCVTDU8QEhqWxLQuJF5k","again":"2BPlnQfUVZP1vSj4CxWgVy","in the interest of the quantum realm":"7B3RUDmlhzb1y7fYfCpTHL","where did it all go wrong?":"2Ne0HU2hP828MtP2ppQpmX","a conversation with you":"76LohRrqdfOrlkyurK4ZmD"};
+const PLAYLIST = "spotify:playlist:3KdggaSbc4UaEpfgzHAlhf";
+let spApi=null, spCtl=null;
+window.onSpotifyIframeApiReady = api => { spApi = api; };
+function loadSpotifyApi(){ if(document.getElementById("spapi")) return; const sc=document.createElement("script"); sc.id="spapi"; sc.src="https://open.spotify.com/embed/iframe-api/v1"; sc.async=true; document.head.appendChild(sc); }
+function songUri(name){ const id = name && TRACKS[String(name).toLowerCase()]; return id ? "spotify:track:"+id : (name ? PLAYLIST : "spotify:track:"+TRACKS["come home"]); }
+function playSong(name, autoplay){
+  const el=$("songPlayer"); if(!el) return; const uri=songUri(name);
+  const plain=()=>{ el.innerHTML=`<iframe title="Channeled on Spotify" src="https://open.spotify.com/embed/${uri.split(":")[1]}/${uri.split(":")[2]}?utm_source=generator&theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`; };
+  if(!spApi) return plain();
+  try{ spApi.createController(el,{uri,width:"100%",height:152},ctl=>{ spCtl=ctl; if(autoplay) ctl.addListener("ready",()=>{ try{ ctl.play(); }catch(e){} }); }); }catch(e){ plain(); }
+}
+function stopSong(){ try{ spCtl && spCtl.pause(); }catch(e){} spCtl=null; }
 function saveBoxHTML(){
   if(!(st.score>0)) return "";
   return `<div id="saveBox"><label for="pname" style="display:block;margin-top:18px;font-weight:700">Put your name on the leaderboard</label>
@@ -531,16 +570,16 @@ function wireSave(){
   $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
 }
 const SHARE_URL="https://www.channelednz.com/game";
-const shareText=()=>`I scored ${st.score} on Dial Tone, the Channeled music game! How many bands can you name in ${LEVELS[0].secs} seconds?`;
+const shareText=()=>`I scored ${st.score} on Channel Surf, the Channeled music game! How many bands can you name in ${LEVELS[0].secs} seconds?`;
 function shareHTML(){
   const u=encodeURIComponent(SHARE_URL), t=encodeURIComponent(shareText());
-  const L=[["fa-brands fa-facebook","Facebook",`https://www.facebook.com/sharer/sharer.php?u=${u}`],["fa-brands fa-whatsapp","WhatsApp",`https://wa.me/?text=${t}%20${u}`],["fa-brands fa-x-twitter","X",`https://twitter.com/intent/tweet?text=${t}&url=${u}`],["fa-solid fa-envelope","Email",`mailto:?subject=${encodeURIComponent("Beat my Dial Tone score")}&body=${t}%0A%0A${u}`]];
+  const L=[["fa-brands fa-facebook","Facebook",`https://www.facebook.com/sharer/sharer.php?u=${u}`],["fa-brands fa-whatsapp","WhatsApp",`https://wa.me/?text=${t}%20${u}`],["fa-brands fa-x-twitter","X",`https://twitter.com/intent/tweet?text=${t}&url=${u}`],["fa-solid fa-envelope","Email",`mailto:?subject=${encodeURIComponent("Beat my Channel Surf score")}&body=${t}%0A%0A${u}`]];
   return `<div class="share"><h3><i class="fa-solid fa-share-nodes"></i> Challenge your mates</h3><p>Send them the game and see if they can beat ${st.score}.</p>
    ${navigator.share?`<button class="btn hot" id="shareBtn"><i class="fa-solid fa-share-nodes"></i> Share the game</button>`:""}
    <div class="fl">${L.map(([i,n,h])=>`<a href="${h}" target="_blank" rel="noopener"><i class="${i}"></i> ${n}</a>`).join("")}<a href="#" id="copyBtn"><i class="fa-solid fa-link"></i> <span>Copy link</span></a></div></div>`;
 }
 function wireShare(){
-  const sb=$("shareBtn"); if(sb) sb.onclick=()=>navigator.share({title:"Dial Tone | Channeled",text:shareText(),url:SHARE_URL}).catch(()=>{});
+  const sb=$("shareBtn"); if(sb) sb.onclick=()=>navigator.share({title:"Channel Surf | Channeled",text:shareText(),url:SHARE_URL}).catch(()=>{});
   const cb=$("copyBtn"); if(cb) cb.onclick=e=>{ e.preventDefault(); const done=()=>{ cb.querySelector("span").textContent="Link copied!"; setTimeout(()=>cb.querySelector("span").textContent="Copy link",2500); };
     if(navigator.clipboard) navigator.clipboard.writeText(SHARE_URL).then(done,()=>prompt("Copy this link:",SHARE_URL)); else prompt("Copy this link:",SHARE_URL); };
 }
@@ -554,14 +593,16 @@ function followHTML(){
 function endSongs(){
   stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
   $("panel").hidden=false; $("play").hidden=true;
-  $("panel").innerHTML=`<h2>Top of the charts!</h2><p>${st.songsFound.length>=SONG_ROUND.need?"You know your Channeled!":`You named ${st.songsFound.length} of ${SONG_ROUND.need} Channeled songs.`}</p>
-   <table class="sc"><tr><td>Channeled songs</td><td>${st.songsFound.length} (+${st.songsFound.length*SONG_ROUND.pts})</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
+  const song=st.songsFound[0];
+  $("panel").innerHTML=`<h2>Top of the charts!</h2><p>${song?`You know your Channeled! Here's <b>${esc(song)}</b>:`:"Time's up! Here's a Channeled song to get you started:"}</p>
+   <div class="nowplaying"><div id="songPlayer"></div></div>
+   <table class="sc"><tr><td>Channeled song</td><td>${song?esc(song)+" (+"+SONG_ROUND.pts+")":"None this time"}</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
    ${saveBoxHTML()}
    <div class="actions"><button class="btn" id="next">Play again</button></div>
    ${shareHTML()}
    ${followHTML()}`;
-  wireSave(); wireShare();
-  $("next").onclick=()=>resetGame(true); setTimeout(()=>$("pname")&&$("pname").focus(),300);
+  wireSave(); wireShare(); playSong(song, !!song);
+  $("next").onclick=()=>{ stopSong(); resetGame(true); }; setTimeout(()=>$("pname")&&$("pname").focus(),300);
 }
 
 /* ---------- start / rules / reset ---------- */
@@ -569,16 +610,17 @@ function rulesHTML(){
   return `<div class="howto"><h3>How to play</h3><ol>
    <li>Press <b>Start</b>. The dial lands on a letter.</li>
    <li>Type bands or artists starting with that letter and press <b>Enter</b>. As many as you can in ${LEVELS[0].secs} seconds.</li>
-   <li>Bands with <b>"The"</b> count by the next word: <b>The Beatles</b> counts for B. You can type it with or without "The".</li>
+   <li>A name counts for its <b>first or last word</b>: <b>Taylor Swift</b> works for T or S. <b>The</b> and <b>A</b> don't matter, so <b>The Beatles</b> is B and <b>A Perfect Circle</b> is A or P.</li>
    <li>Longer names score more. Small typos are fine.</li>
+   <li>The inner ring picks a <b>genre</b>. Answers from that genre get <b>+${GENRE_BONUS} bonus</b> points.</li>
    <li>Hard letter like Z or Q? <b>Bonus round</b>: double or triple points.</li>
-   <li>After ${LEVELS.length} rounds, name ${SONG_ROUND.need} <b>Channeled</b> songs, then save your score.</li></ol></div>`;
+   <li>After ${LEVELS.length} rounds, name a <b>Channeled</b> song. Get it right and it plays!</li></ol></div>`;
 }
 function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then ${SONG_ROUND.need} Channeled songs.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
-  $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); st.level=1; startLevel(); };
+  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then name a Channeled song.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
+  $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); loadSpotifyApi(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
   stopClock(); Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false,saved:false});
