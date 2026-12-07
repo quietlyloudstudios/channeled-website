@@ -1047,5 +1047,17 @@ setTimeout(()=>$("#hero").classList.add("in"), 1300);
 setTimeout(()=>$("#nsoc").classList.add("show"), 3500);   // social icons slide in top-left   // logo arrives just after the page opens
 }
 </script>
+<script>
+/* Clean addresses on channelednz.com: /game instead of /game.html, / instead of /index.html */
+(function(){
+  if(!/(^|\.)channelednz\.com$/i.test(location.hostname)) return;
+  var p=location.pathname, clean=p.replace(/\/index\.html$/i,"/").replace(/\.html$/i,"");
+  if(clean!==p) history.replaceState(history.state,"",clean+location.search+location.hash);
+  var fix=function(h){ if(!h) return h; if(/^index\.html/i.test(h)) return "/"+h.slice(10); if(/^game\.html/i.test(h)) return "/game"+h.slice(9); return h; };
+  var run=function(root){ (root||document).querySelectorAll('a[href^="index.html"],a[href^="game.html"]').forEach(function(a){ a.setAttribute("href",fix(a.getAttribute("href"))); }); };
+  document.addEventListener("DOMContentLoaded",function(){ run(); });
+  document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest("a[href]"); if(a){ var h=a.getAttribute("href"), f=fix(h); if(f!==h) a.setAttribute("href",f); } },true);
+})();
+</script>
 </body>
 </html>

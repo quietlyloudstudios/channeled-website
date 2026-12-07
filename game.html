@@ -7,6 +7,8 @@
 <meta name="description" content="Dial Tone: the Channeled music game. Spin the dial and name as many bands or artists as you can before the clock runs out.">
 <meta property="og:title" content="Dial Tone | Channeled">
 <meta property="og:description" content="Spin the dial and name the bands. Play Dial Tone, the Channeled music game.">
+<meta property="og:url" content="https://www.channelednz.com/game">
+<link rel="canonical" href="https://www.channelednz.com/game">
 <meta property="og:image" content="https://www.channelednz.com/media/share.jpg?v=3">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png">
@@ -127,6 +129,11 @@ button{font:inherit;color:inherit}
 .panel .bigask{font-family:var(--disp);font-stretch:110%;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:0;color:var(--ink)}
 .panel .bigask b{color:var(--hot)}.bigsub{color:var(--mute);margin:8px 0 0;font-size:16px}
 .btn.big{font-size:20px;padding:16px 40px}
+.share{margin-top:24px;padding:18px;border-radius:16px;background:rgb(233 47 45 / .08);border:1px solid rgb(233 47 45 / .35);text-align:left}
+.share h3{font-size:20px;margin:0}.share p{color:var(--mute);margin:6px 0 12px}.share #shareBtn{margin-bottom:10px}
+.share .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.share .fl a{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.share .fl a:hover{border-color:var(--hot)}.share .fl i{font-size:18px;width:20px;text-align:center}
 .follow{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
 .follow h3{font-size:20px;margin:0 0 12px}.follow p{color:var(--mute);margin:14px 0 8px}
 .follow .vid{display:flex;align-items:center;gap:16px;padding:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s}
@@ -523,6 +530,20 @@ function wireSave(){
     st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> Your score is in. The top 3 make the board.</p>`; saveScore(); };
   $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
 }
+const SHARE_URL="https://www.channelednz.com/game";
+const shareText=()=>`I scored ${st.score} on Dial Tone, the Channeled music game! How many bands can you name in ${LEVELS[0].secs} seconds?`;
+function shareHTML(){
+  const u=encodeURIComponent(SHARE_URL), t=encodeURIComponent(shareText());
+  const L=[["fa-brands fa-facebook","Facebook",`https://www.facebook.com/sharer/sharer.php?u=${u}`],["fa-brands fa-whatsapp","WhatsApp",`https://wa.me/?text=${t}%20${u}`],["fa-brands fa-x-twitter","X",`https://twitter.com/intent/tweet?text=${t}&url=${u}`],["fa-solid fa-envelope","Email",`mailto:?subject=${encodeURIComponent("Beat my Dial Tone score")}&body=${t}%0A%0A${u}`]];
+  return `<div class="share"><h3><i class="fa-solid fa-share-nodes"></i> Challenge your mates</h3><p>Send them the game and see if they can beat ${st.score}.</p>
+   ${navigator.share?`<button class="btn hot" id="shareBtn"><i class="fa-solid fa-share-nodes"></i> Share the game</button>`:""}
+   <div class="fl">${L.map(([i,n,h])=>`<a href="${h}" target="_blank" rel="noopener"><i class="${i}"></i> ${n}</a>`).join("")}<a href="#" id="copyBtn"><i class="fa-solid fa-link"></i> <span>Copy link</span></a></div></div>`;
+}
+function wireShare(){
+  const sb=$("shareBtn"); if(sb) sb.onclick=()=>navigator.share({title:"Dial Tone | Channeled",text:shareText(),url:SHARE_URL}).catch(()=>{});
+  const cb=$("copyBtn"); if(cb) cb.onclick=e=>{ e.preventDefault(); const done=()=>{ cb.querySelector("span").textContent="Link copied!"; setTimeout(()=>cb.querySelector("span").textContent="Copy link",2500); };
+    if(navigator.clipboard) navigator.clipboard.writeText(SHARE_URL).then(done,()=>prompt("Copy this link:",SHARE_URL)); else prompt("Copy this link:",SHARE_URL); };
+}
 function followHTML(){
   const L=[["fa-brands fa-youtube","Subscribe","https://www.youtube.com/@channeled?sub_confirmation=1"],["fa-brands fa-spotify","Follow on Spotify","https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"],["fa-brands fa-instagram","Instagram","https://www.instagram.com/channelednz/"],["fa-brands fa-facebook","Facebook","https://www.facebook.com/channelednz/"],["fa-brands fa-apple","Apple Music","https://music.apple.com/nz/artist/channeled/1480457498"],["fa-solid fa-globe","channelednz.com","index.html"]];
   return `<div class="follow"><h3>Thanks for playing! Now come hang out with Channeled</h3>
@@ -537,8 +558,9 @@ function endSongs(){
    <table class="sc"><tr><td>Channeled songs</td><td>${st.songsFound.length} (+${st.songsFound.length*SONG_ROUND.pts})</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
    ${saveBoxHTML()}
    <div class="actions"><button class="btn" id="next">Play again</button></div>
+   ${shareHTML()}
    ${followHTML()}`;
-  wireSave();
+  wireSave(); wireShare();
   $("next").onclick=()=>resetGame(true); setTimeout(()=>$("pname")&&$("pname").focus(),300);
 }
 
@@ -582,6 +604,18 @@ let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="IN
 soundUI(); hud(); showStart();
 try{ const c=JSON.parse(localStorage.getItem("dialtone-board-cache")||"null"); if(Array.isArray(c)) renderBoardLocal(c,"Play a game and save your score. The top 3 make the board."); else $("boardNote").textContent="Loading the leaderboard…"; }catch(e){}
 loadBoard();
+})();
+</script>
+<script>
+/* Clean addresses on channelednz.com: /game instead of /game.html, / instead of /index.html */
+(function(){
+  if(!/(^|\.)channelednz\.com$/i.test(location.hostname)) return;
+  var p=location.pathname, clean=p.replace(/\/index\.html$/i,"/").replace(/\.html$/i,"");
+  if(clean!==p) history.replaceState(history.state,"",clean+location.search+location.hash);
+  var fix=function(h){ if(!h) return h; if(/^index\.html/i.test(h)) return "/"+h.slice(10); if(/^game\.html/i.test(h)) return "/game"+h.slice(9); return h; };
+  var run=function(root){ (root||document).querySelectorAll('a[href^="index.html"],a[href^="game.html"]').forEach(function(a){ a.setAttribute("href",fix(a.getAttribute("href"))); }); };
+  document.addEventListener("DOMContentLoaded",function(){ run(); });
+  document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest("a[href]"); if(a){ var h=a.getAttribute("href"), f=fix(h); if(f!==h) a.setAttribute("href",f); } },true);
 })();
 </script>
 </body>
