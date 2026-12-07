@@ -10,12 +10,14 @@
 <meta property="og:site_name" content="Channeled">
 <meta property="og:title" content="Channeled: “Come Home” (official music video)">
 <meta property="og:description" content="New single and music video out now. Rock meets pro wrestling, filmed in Papakura. Press play.">
-<meta property="og:image" content="media/share.jpg">
+<meta property="og:image" content="https://channeled-website.netlify.app/media/share.jpg?v=2">
+<meta property="og:url" content="https://channeled-website.netlify.app/">
+<link rel="canonical" href="https://channeled-website.netlify.app/">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Channeled: “Come Home” (official music video)">
 <meta name="twitter:description" content="New single and music video out now. Press play.">
-<meta name="twitter:image" content="media/share.jpg">
+<meta name="twitter:image" content="https://channeled-website.netlify.app/media/share.jpg?v=2">
 <meta name="theme-color" content="#0f0d12">
 <link rel="artifact-thumbnail" href="media/share.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -469,7 +471,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 <section class="band alt" id="subscribe">
   <div class="wrap contact">
    <div class="rv"><span class="kicker">Stay in the loop</span><h2>First to hear. First in line.</h2><p class="lede">New releases, ticket pre-sales and the odd behind-the-scenes moment. No spam, ever.</p></div>
-   <form class="rv" id="news">
+   <form class="rv" id="news" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave blank <input name="bot-field"></label></p>
     <label>Email address<div class="row"><input type="email" name="email" required placeholder="you@example.com" autocomplete="email"><button class="btn hot" type="submit">Sign me up</button></div></label>
     <p class="ok" id="newsOk" role="status"></p>
    </form>
@@ -565,7 +567,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
     <span class="kicker">Contact</span><h2>Let's make some noise</h2>
     <div class="lines" id="lines"></div>
    </div>
-   <form id="contact">
+   <form id="contact" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="contact"><p hidden><label>Leave blank <input name="bot-field"></label></p>
     <label>Your name<input name="name" required autocomplete="name"></label>
     <label>Email<input type="email" name="email" required autocomplete="email"></label>
     <label>What's it about?<select name="topic"><option>Booking a show</option><option>Press / interview</option><option>Just saying hi</option></select></label>
@@ -688,7 +690,7 @@ const CONFIG = {
   seenAt: [
     {name:"Armageddon Expo", note:"2026", logo:"media/logo-armageddon.png", url:"https://www.armageddonexpo.com"},
     {name:"The Retro Event", note:"2026", logo:"media/logo-retro-event.png", url:""},
-    {name:"Impact Pro Wrestling", note:"IPW", logo:"", url:""}
+    {name:"Impact Pro Wrestling", note:"IPW", logo:"media/logo-ipw.png", url:""}
   ],
   credits: [["Director","Guy Pigden"],["Cinematographer","Isaac Newcombe"],["Colourist","Paul Handley"],["Producer","Annamarie Connors (Lady Reffington)"],["Production","Savage Productions"],["Location","Off Broadway Theatre, Papakura"],["Featuring","Referee Conan Dobell, with wrestlers Jayrilla (Jeremy Barrack) and Will Stone"],["Funded by","NZ On Air"]],
   socials: [
@@ -941,10 +943,13 @@ const reveal = () => document.querySelectorAll(".show-view .rv:not(.seen)").forE
 const send = async (form, okEl, msg) => {
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!CONFIG.formEndpoint){ okEl.textContent = msg + " (Demo: connect a form service in CONFIG to receive these.)"; form.reset(); return; }
-    try { const r = await fetch(CONFIG.formEndpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}});
+    const live = /^https?:$/.test(location.protocol) && !/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname);
+    if (!CONFIG.formEndpoint && !live){ okEl.textContent = msg + " (Preview only: this sends for real on the live site.)"; form.reset(); return; }
+    try { const r = CONFIG.formEndpoint
+            ? await fetch(CONFIG.formEndpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}})
+            : await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()});   // Netlify Forms
           okEl.textContent = r.ok ? msg : "Something went wrong — please try again."; if(r.ok) form.reset(); }
-    catch { okEl.textContent = "Couldn't send right now — please email us instead."; }
+    catch { okEl.textContent = "Couldn't send right now. Please DM us on Instagram @channelednz."; }
   });
 };
 send($("#news"), $("#newsOk"), "You're on the list. See you at the front.");
