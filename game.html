@@ -144,6 +144,7 @@ table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-c
 .board li::before{content:counter(r);width:28px;text-align:center;font-family:var(--disp);font-stretch:125%;font-weight:800;color:var(--mute)}
 .board li:nth-child(1)::before{color:#ffd166}.board li:nth-child(2)::before{color:#d6d6d6}.board li:nth-child(3)::before{color:#e09a5a}
 .board li .n{flex:1;font-weight:600}.board li .s{font-family:var(--disp);font-stretch:125%;font-weight:800}
+.board li.open .n,.board li.open .s{color:var(--mute);font-weight:400}
 .board li.me{background:rgb(233 47 45 / .1);border-radius:10px}
 .board .empty{color:var(--mute);padding:14px 0}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:22px clamp(16px,4vw,40px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -216,7 +217,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
   </section>
  </main>
 
- <section class="board" id="boardsec" aria-label="Leaderboard" hidden>
+ <section class="board" id="boardsec" aria-label="Leaderboard">
   <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Leaderboard</h2></div>
   <p class="note" id="boardNote">Finish all five levels and the Channeled round to get on the board.</p>
   <ol id="board"></ol>
@@ -337,7 +338,7 @@ function hud(){
   $("fill").style.width = Math.min(100,100*n/NEED)+"%"; $("meter").classList.toggle("done", n>=NEED);
   $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
 }
-function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n)); $("board").innerHTML = rows.length ? rows.slice(0,20).map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join("") : `<li class="empty" style="counter-increment:none">No champions yet. Be the first.</li>`; if(note) $("boardNote").textContent=note; }
+function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n)).slice(0,10); let h = rows.map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join(""); for(let i=rows.length;i<10;i++) h+=`<li class="open"><span class="n">—</span><span class="s">—</span></li>`; $("board").innerHTML=h; if(note) $("boardNote").textContent=note; }
 
 /* ---------- leaderboard ---------- */
 /* Clean-names filter. BAD_IN is caught anywhere in a name (even spaced out or with 4=a, 0=o, $=s etc.).
@@ -371,7 +372,7 @@ async function saveScore(){
   if(!st.finished || !st.cleared || st.cleared.length!==LEVELS.length) return;
   if(st.saved) return; st.saved=true;
   const me={n:cleanName(st.name)||"Player", s:st.score, t:Date.now()};
-  $("boardsec").hidden=false; setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),2500);
+  setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),2500);
   const rows=localBoard(); rows.push(me); rows.sort((a,b)=>b.s-a.s); try{ localStorage.setItem("dialedin-board",JSON.stringify(rows.slice(0,50))); }catch(e){}
   if(CONFIG.boardUrl){ try{ await fetch(CONFIG.boardUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({n:me.n,s:me.s,l:st.cleared.length,p:await proof(me.n,me.s)})}); }catch(e){} setTimeout(()=>loadBoard(me),1500); }
   else loadBoard(me);
@@ -486,7 +487,7 @@ function showStart(){
   $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
-  stopClock(); $("boardsec").hidden=true; Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false,saved:false});
+  stopClock(); Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false,saved:false});
   $("timebar").style.strokeDashoffset=0; $("time").textContent="--"; say(""); hud();
   if(straightIn===true){ st.level=1; startLevel(); } else showStart();
 }
@@ -506,7 +507,7 @@ $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
 let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); if(typed.endsWith("wearechanneled")) secret(); } });
 
-soundUI(); hud(); showStart();
+soundUI(); hud(); showStart(); loadBoard();
 })();
 </script>
 </body>
