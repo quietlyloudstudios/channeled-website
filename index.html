@@ -822,7 +822,7 @@ const renderPosts = list => {
   $("#homePosts").innerHTML = posts.slice(0,3).map(zcard).join("");
   $("#homeBlog").hidden = !posts.length;            // home section only appears once there's a post
   $("#blogList").innerHTML = posts.length ? posts.map(zcard).join("") : `<div class="zcard zempty"><span class="zdate">Coming soon</span><h3>First post coming soon</h3><p>Stories behind the songs, the gear, the gigs and the records that made us. Check back soon.</p></div>`;
-  if (location.hash.startsWith("#blog/")) openPost(location.hash.slice(6));
+  { const cur=(history.state && typeof history.state.h==="string") ? history.state.h : location.hash.slice(1); if (cur.startsWith("blog/")) openPost(cur.slice(5)); }
 };
 const openPost = slug => { const p=posts.find(x=>x.slug===slug);
   if(!p){ $("#blogPost").hidden=true; $("#blogList").hidden=false; return; }
@@ -917,15 +917,26 @@ const shapeTiles = () => document.querySelectorAll(".gal").forEach(g=>g.querySel
 shapeTiles();
 /* ---------- routing (Home / Music / Tour / Find us) ---------- */
 const views = ["home","music","tour","press","blog","store","find-us"];
-const route = () => {
-  const h = location.hash.slice(1);
+const route = (hh) => {
+  const h = String(typeof hh==="string" ? hh : location.hash).replace(/^#\/?/,"");
   if (h.startsWith("blog/")) { show("blog"); openPost(h.slice(5)); window.scrollTo(0,0); return; }
   if (h==="blog") openPost("");
   document.title = "Channeled";
-  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : (location.hash ? null : "home");
-  if (!v) { const t=document.getElementById(location.hash.slice(1)); if (t){ show("home"); t.scrollIntoView(); } return; }
+  const v = views.includes(h) ? h : (h ? null : "home");
+  if (!v) { const t=document.getElementById(h); if (t){ show("home"); t.scrollIntoView(); } return; }
   show(v); window.scrollTo(0,0);
 };
+/* Keep the address bar as just www.channelednz.com: menu links switch pages without adding #music etc.
+   Back and forward still work, and old links with a # still open the right page. */
+const cleanPath = () => location.pathname.replace(/\/index\.html$/i,"/") + location.search;
+const go = h => { history.pushState({h}, "", cleanPath()); route(h); };
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || a.target || a.hasAttribute("download")) return;
+  const h = a.getAttribute("href").slice(1); if (h==="" ) return;
+  e.preventDefault(); go(h);
+});
+addEventListener("popstate", e => route(e.state && typeof e.state.h==="string" ? e.state.h : ""));
 const show = v => {
   document.querySelectorAll("[data-view]").forEach(m=>m.classList.toggle("show-view", m.dataset.view===v));
   document.querySelectorAll("[data-link]").forEach(a=>a.classList.toggle("on", a.dataset.link===v));
@@ -1041,8 +1052,8 @@ if (CONFIG.storeSheetCsv) {
     $("#products").hidden = false; $("#soonStore").hidden = true; $("#storeTitle").textContent = "Merch"; $("#storeLede").textContent = "Shirts, music and more from Channeled.";
   }).catch(()=>{ /* keep "coming soon" */ });
 }
-addEventListener("hashchange", route);
-route();
+addEventListener("hashchange", () => { const h=location.hash; route(h); history.replaceState({h:h.slice(1)}, "", cleanPath()); });
+{ const h=location.hash; route(h); if (h) history.replaceState({h:h.slice(1)}, "", cleanPath()); else history.replaceState({h:""}, "", cleanPath()); }
 setTimeout(()=>$("#hero").classList.add("in"), 1300);
 setTimeout(()=>$("#nsoc").classList.add("show"), 3500);   // social icons slide in top-left   // logo arrives just after the page opens
 }
