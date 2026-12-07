@@ -123,6 +123,20 @@ button{font:inherit;color:inherit}
 .howto{margin-top:18px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
 .howto h3{font-size:16px;margin:0 0 6px}.howto ol{margin:0;padding-left:20px;color:var(--mute);font-size:15px}.howto li{margin:5px 0}.howto b{color:var(--ink)}
 #rule .bonus{color:#ffd166}
+.prompt h2 .L.big{font-size:1.5em;display:inline-block;vertical-align:-.12em;margin-left:4px}
+.panel .bigask{font-family:var(--disp);font-stretch:110%;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:0;color:var(--ink)}
+.panel .bigask b{color:var(--hot)}.bigsub{color:var(--mute);margin:8px 0 0;font-size:16px}
+.btn.big{font-size:20px;padding:16px 40px}
+.follow{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
+.follow h3{font-size:20px;margin:0 0 12px}.follow p{color:var(--mute);margin:14px 0 8px}
+.follow .vid{display:flex;align-items:center;gap:16px;padding:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s}
+.follow .vid img{width:120px;height:120px;border-radius:10px;object-fit:cover;flex-shrink:0}
+.follow .vid span{font-size:18px;line-height:1.3}.follow .vid span small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.follow .vid span i{color:#ff3b30;font-size:22px;vertical-align:-3px;margin-right:6px}
+.follow .vid:hover{border-color:var(--hot)}
+.follow .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.follow .fl a{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.follow .fl a:hover{border-color:var(--hot)}.follow .fl i{font-size:18px;width:20px;text-align:center}
 .namemsg{color:#ff8a87;font-weight:600;margin-top:8px;min-height:1em}
 .panel input.name{display:block;margin-top:8px;width:100%;max-width:340px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;font:600 16px Inter}
 table.sc{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
@@ -222,8 +236,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
  </main>
 
  <section class="board" id="boardsec" aria-label="Leaderboard">
-  <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Leaderboard</h2></div>
-  <p class="note" id="boardNote">Play a game and save your score. The top 10 make the board.</p>
+  <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Top 3</h2></div>
+  <p class="note" id="boardNote">Play a game and save your score. The top 3 make the board.</p>
   <ol id="board"></ol>
  </section>
 </div>
@@ -340,34 +354,36 @@ function hud(){
   $("cnt").textContent = `${st.lscore} points`;
   $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
 }
-function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n) && !/^tester\b/i.test(String(r.n).trim())).slice(0,10); let h = rows.map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join(""); for(let i=rows.length;i<10;i++) h+= i===0 ? `<li class="open first"><span class="n">Be the first!</span><span class="s">—</span></li>` : `<li class="open"><span class="n">—</span><span class="s">—</span></li>`; $("board").innerHTML=h; if(note) $("boardNote").textContent=note; }
+function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.n) && !/^tester\b/i.test(String(r.n).trim())).slice(0,3); let h = rows.map(r=>`<li class="${r.me?"me":""}"><span class="n">${esc(r.n)}</span><span class="s">${r.s}</span></li>`).join(""); for(let i=rows.length;i<3;i++) h+= i===0 ? `<li class="open first"><span class="n">Be the first!</span><span class="s">—</span></li>` : `<li class="open"><span class="n">—</span><span class="s">—</span></li>`; $("board").innerHTML=h; if(note) $("boardNote").textContent=note; }
 
 /* ---------- leaderboard ---------- */
 /* Clean-names filter. BAD_IN is caught anywhere in a name (even spaced out or with 4=a, 0=o, $=s etc.).
    BAD_WORD is caught only as a whole word, so real names like Cassie, Hancock or Dickens still work. */
-const BAD_IN = "fuck fuk fck fvck phuck shit sh1t cunt kunt nigg nigga niger fagg faggot bitch biatch wank twat pussy nazi hitler whore slut porn penis vagina dildo asshole arsehole bastard bollock bugger jizz spunk retard spastic tranny blowjob handjob rimjob orgasm horny milf pedo paedo incest motherf cocksuck dickhead dickhed knobhead bellend tosser wanker boob titties clitoris clit cum5 kkk heil jihad terrorist molest semen sperm erection boner".split(" ");
-const BAD_WORD = "ass arse arses anal anus cum cock cocks dick dicks tit tits fag fags dyke homo coon kike chink paki gook spic wop sex sexy piss prick knob shag nonce poo poop crap butt butthole nob scrote 69 420 hoe hoes thot gay lesbo tard spaz nazis rape raped rapes raping rapist rapists isis".split(" ");
-const LEET = {"0":"o","1":"i","!":"i","|":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","+":"t","8":"b","9":"g","2":"z","€":"e","£":"l"};
+const BAD_IN = ("fuck fuc fuk fuq fck fvck phuck phuk shit shiit sht cunt kunt nigg nigr niga nigger negro neger fagg faggot bitch biatch wank twat pussy pussi nazi hitler whore hoor slut porn penis vagina dildo asshole arsehole bastard bollock bugger jizz spunk retard spastic tranny shemale blowjob handjob rimjob orgasm horny milf pedo paedo pedophil incest motherf mofo cocksuck dickhead dickhed knobhead bellend tosser wanker boob titties tittie clitoris clit kkk heil siegheil whitepower whitepride jihad terrorist molest semen sperm erection boner masturb jerkoff jackoff cumshot cumslut creampie gangbang bukkake deepthroat felch queef smegma ballsack nutsack scrotum testicle schlong hentai childporn loli nudes nipple nympho prostitut hooker skank cuck dildo vibrator fisting sodom bestial beastial zoophil necrophil genocide holocaust auschwitz alqaeda taliban suicid killyourself killurself hangyourself murder diarrh shart feces faeces dookie cocaine heroin chingchong wetback beaner raghead towelhead sandnig paki gollywog golliwog goolies spunk minge fanny 1488 5318008 80085 58008").split(" ");
+const BAD_WORD = ("ass arse arses anal anus cum cums cumming cock cocks dick dicks dik tit tits titty fag fags dyke homo coon kike chink gook spic wop sex sexy sexx xxx piss pissed prick knob shag nonce poo poop poos crap butt butts butthole nob scrote 69 420 hoe hoes thot gay gays lesbo lezbo tard spaz nazis rape raped rapes rapey isis kys kms meth weed pube pubes turd turds fart farts nude naked pimp porno jizz cumm erect wee wees boobs boob tities vag puss fap faps kill killer killing die dead death gore vomit puke pee peepee willy wanks bum bums bumhole mong mongol jap nig nigs rapist rapists raping pron bich biches").split(" ");
+const LEET = {"0":"o","1":"i","!":"i","|":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","+":"t","8":"b","9":"g","2":"z","6":"g","€":"e","£":"l","¥":"y","ph":"f"};
 function nameForms(raw){
   const base = String(raw||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  const leet = base.replace(/[0-9!|@$+€£]/g, c => LEET[c]||c);
+  const leet = base.replace(/[0-9!|@$+€£¥]/g, c => LEET[c]||c);
   const words = leet.split(/[^a-z0-9]+/).filter(Boolean), keep = base.split(/[^a-z0-9]+/).filter(Boolean);
   const squash = t => t.replace(/[^a-z0-9]/g,""), one = t => t.replace(/(.)\1+/g,"$1"), two = t => t.replace(/(.)\1{2,}/g,"$1$1");
-  const joined = squash(leet), joinedRaw = squash(base);
-  return { strings:[joined, one(joined), two(joined), joinedRaw], words:[...words, ...words.map(one), ...words.map(two), ...keep, joined, two(joined), one(joined)] };
+  const joined = squash(leet), joinedRaw = squash(base), rev = t => t.split("").reverse().join("");
+  const strings = [joined, one(joined), two(joined), joinedRaw, one(joinedRaw), joined.replace(/ph/g,"f"), joined.replace(/ck/g,"k"), joined.replace(/[kq]/g,"c"), joined.replace(/z/g,"s"), joined.replace(/x/g,"cks"), joined.replace(/u/g,"oo"), rev(joined), rev(one(joined))];
+  return { strings, words:[...words, ...words.map(one), ...words.map(two), ...keep, joined, two(joined), one(joined), joinedRaw] };
 }
 function isBadName(raw){
   const f = nameForms(raw);
   if (f.strings.some(t => BAD_IN.some(b => t.includes(b)))) return true;
-  return f.words.some(w => BAD_WORD.includes(w));
+  return f.words.some(w => BAD_WORD.includes(w) || BAD_WORD.includes(w.replace(/s$/,"")));
 }
-const cleanName = n => { n=String(n||"").replace(/[^\p{L}\p{N} .'_-]/gu,"").replace(/\s+/g," ").trim().slice(0,16); return (!n||isBadName(n)) ? "" : n; };
+// Only plain letters (accents and macrons fine), numbers, spaces and . ' _ - are allowed. Look-alike letters from other alphabets are removed.
+const cleanName = n => { const raw=String(n||"").normalize("NFKC"); n=raw.replace(/[^\p{Script=Latin}\p{N} .'_-]/gu,"").replace(/\s+/g," ").trim().slice(0,16); if(n.replace(/\s/g,"").length < raw.replace(/\s/g,"").length) return ""; return (!n||n.length<2||isBadName(n)) ? "" : n; };
 function localBoard(){ try{ return JSON.parse(localStorage.getItem("dialedin-board")||"[]"); }catch(e){ return []; } }
 async function loadBoard(me){
   if(CONFIG.boardUrl){
-    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now()); const rows=await r.json(); renderBoardLocal(rows.map(x=>({n:x.n,s:+x.s,me:me&&x.n===me.n&&+x.s===me.s})), "Play a game and save your score. The top 10 make the board."); return; }catch(e){}
+    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now()); const rows=await r.json(); renderBoardLocal(rows.map(x=>({n:x.n,s:+x.s,me:me&&x.n===me.n&&+x.s===me.s})), "Play a game and save your score. The top 3 make the board."); return; }catch(e){}
   }
-  const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : "Play a game and save your score. The top 10 make the board. (Scores on this device.)");
+  const rows=localBoard().sort((a,b)=>b.s-a.s); renderBoardLocal(rows.map(x=>({...x,me:me&&x.n===me.n&&x.s===me.s&&x.t===me.t})), CONFIG.boardUrl ? "The leaderboard couldn't load, so these are the scores from this device." : "Play a game and save your score. The top 3 make the board. (Scores on this device.)");
 }
 async function proof(n,s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n+"|"+s+"|"+CONFIG.boardKey)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return ""; } }
 async function saveScore(){
@@ -421,8 +437,10 @@ function startLevel(){
   $("kick").textContent=`Round ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; say("");
   $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio();
   spinTo(st.letter, ()=>{
-    $("ask").innerHTML=`Name as many bands or artists as you can starting with <span class="L">${st.letter}</span>`;
-    $("rule").innerHTML = st.mult>1 ? `<b class="bonus">Bonus round! Hard letter, so every answer is worth ${st.mult===3?"TRIPLE":"DOUBLE"} points.</b>` : "Any band or solo artist counts. Longer names score more.";
+    $("ask").innerHTML=`Bands &amp; artists starting with <span class="L big">${st.letter}</span>`;
+    const ex = (st.answers.filter(a=>/^the /i.test(a.name) && a.name.length<22).sort((a,b)=>(b.year||0)-(a.year||0))[0]||{}).name;
+    const tip = `Type as many as you can. Bands with "The" count too${ex?`: <b>${esc(ex)}</b> counts for ${st.letter}`:""}.`;
+    $("rule").innerHTML = (st.mult>1 ? `<b class="bonus">Bonus round! Hard letter, so every answer is worth ${st.mult===3?"TRIPLE":"DOUBLE"} points.</b><br>` : "") + tip;
     if(st.mult>1) banner("Bonus round!", (st.mult===3?"Triple":"Double")+" points");
     st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").focus(); startClock(lv.secs);
     if(innerWidth<900) $("dialcol").scrollIntoView({block:"start",behavior:"smooth"});
@@ -470,8 +488,15 @@ function wireSave(){
   if(!$("saveBtn")) return;
   const save=()=>{ const raw=$("pname").value.trim(), nm=cleanName(raw);
     if(!nm){ $("namemsg").textContent = raw ? "Pick a different name. Keep it clean, this board is public." : "Type your name first."; $("pname").focus(); return; }
-    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> Your score is in. The top 10 make the board.</p>`; saveScore(); };
+    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> Your score is in. The top 3 make the board.</p>`; saveScore(); };
   $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
+}
+function followHTML(){
+  const L=[["fa-brands fa-youtube","Subscribe","https://www.youtube.com/@channeled?sub_confirmation=1"],["fa-brands fa-spotify","Follow on Spotify","https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"],["fa-brands fa-instagram","Instagram","https://www.instagram.com/channelednz/"],["fa-brands fa-facebook","Facebook","https://www.facebook.com/channelednz/"],["fa-brands fa-apple","Apple Music","https://music.apple.com/nz/artist/channeled/1480457498"],["fa-solid fa-globe","channelednz.com","index.html"]];
+  return `<div class="follow"><h3>Thanks for playing! Now come hang out with Channeled</h3>
+   <a class="vid" href="https://www.youtube.com/watch?v=oF2AkdvBcPA" target="_blank" rel="noopener"><img src="media/cover-come-home.jpg" alt="" loading="lazy"><span><i class="fa-brands fa-youtube"></i> Watch the <b>Come Home</b> video<small>Our new single, out now on YouTube</small></span></a>
+   <p>Like, subscribe and follow us:</p>
+   <div class="fl">${L.map(([i,t,u])=>`<a href="${u}" ${u.startsWith("http")?'target="_blank" rel="noopener"':""}><i class="${i}"></i> ${t}</a>`).join("")}</div></div>`;
 }
 function endSongs(){
   stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
@@ -479,7 +504,8 @@ function endSongs(){
   $("panel").innerHTML=`<h2>Top of the charts!</h2><p>${st.songsFound.length>=SONG_ROUND.need?"You know your Channeled!":`You named ${st.songsFound.length} of ${SONG_ROUND.need} Channeled songs.`}</p>
    <table class="sc"><tr><td>Channeled songs</td><td>${st.songsFound.length} (+${st.songsFound.length*SONG_ROUND.pts})</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
    ${saveBoxHTML()}
-   <div class="actions"><button class="btn" id="next">Play again</button></div>`;
+   <div class="actions"><button class="btn" id="next">Play again</button></div>
+   ${followHTML()}`;
   wireSave();
   $("next").onclick=()=>resetGame(true); setTimeout(()=>$("pname")&&$("pname").focus(),300);
 }
@@ -489,6 +515,7 @@ function rulesHTML(){
   return `<div class="howto"><h3>How to play</h3><ol>
    <li>Press <b>Start</b>. The dial lands on a letter.</li>
    <li>Type bands or artists starting with that letter and press <b>Enter</b>. As many as you can in ${LEVELS[0].secs} seconds.</li>
+   <li>Bands with <b>"The"</b> count by the next word: <b>The Beatles</b> counts for B. You can type it with or without "The".</li>
    <li>Longer names score more. Small typos are fine.</li>
    <li>Hard letter like Z or Q? <b>Bonus round</b>: double or triple points.</li>
    <li>After ${LEVELS.length} rounds, name ${SONG_ROUND.need} <b>Channeled</b> songs, then save your score.</li></ol></div>`;
@@ -496,7 +523,7 @@ function rulesHTML(){
 function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<div class="actions" style="margin-top:0"><button class="btn hot" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
+  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">60 seconds a round. 3 rounds. Then 3 Channeled songs.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
   $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
