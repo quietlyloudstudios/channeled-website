@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channeled</title>
+<meta name="description" content="Channeled: alternative rock from Auckland, NZ. Watch the new music video for “Come Home”, stream the albums, see tour dates.">
+<!-- Link previews (Facebook, Messenger, WhatsApp, iMessage, X). Once the site has its final address, put the full address in front of media/share.jpg, e.g. https://channeled.co.nz/media/share.jpg -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Channeled">
+<meta property="og:title" content="Channeled: “Come Home” (official music video)">
+<meta property="og:description" content="New single and music video out now. Rock meets pro wrestling, filmed in Papakura. Press play.">
+<meta property="og:image" content="media/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Channeled: “Come Home” (official music video)">
+<meta name="twitter:description" content="New single and music video out now. Press play.">
+<meta name="twitter:image" content="media/share.jpg">
+<meta name="theme-color" content="#0f0d12">
+<link rel="artifact-thumbnail" href="media/share.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=VT323&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* VOICE: loud, confident, after-dark — a band that wants you at the front of the room.
+   IDEA: a broadcast signal — the video is the live feed, the NN mark tunes in over it, "channels" are the pages.
+   PICTURE: full-screen music video with the NN logo drawing itself in, signal lines and glow behind.
+   COLOUR and TYPE: ink-black stage #0f0d12, bone #f3efe8, tie red #e92f2d, stage-light violet #9d2bff (taken from the band photos); Archivo Expanded 800 + Inter.
+   LAYOUT: fixed video behind the home page, solid bands slide over it; bio, member rail, music, shows, sign-up, footer. */
+:root{color-scheme:dark;--bg:#0f0d12;--bg2:#17141c;--line:#2a2531;--ink:#f3efe8;--mute:#a59fae;--hot:#e92f2d;--blue:#9d2bff;--disp:"Archivo",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--disp);font-stretch:125%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(34px,5.4vw,52px)}
+h3{font-size:22px}
+p{margin:0 0 1em;max-width:66ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,8vw,120px) max(5vw,18px);position:relative;background:var(--bg)}
+.alt{background:var(--bg2)}
+.lede{font-size:19px;color:var(--mute);margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;border:1.5px solid currentColor;background:none;color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn.hot:hover{background:#fff;color:var(--bg);border-color:#fff}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:20px;padding:14px max(5vw,18px);transition:background .3s,backdrop-filter .3s}
+.nav.solid{background:rgb(15 13 18 / .82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--disp);font-stretch:125%;font-weight:800;font-size:18px}
+.mark svg{width:34px;height:34px}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;color:var(--mute)}
+.links a:hover,.links a.on{color:var(--ink);background:rgb(255 255 255 / .08)}
+.nav .btn{min-height:42px;padding:0 18px}
+.menu{display:none;margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px}
+
+/* hero + video */
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#07060a}
+.glow{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 30% 40%,rgb(157 43 255 / .55),transparent 70%),radial-gradient(35% 35% at 70% 60%,rgb(233 47 45 / .5),transparent 70%);filter:blur(30px);animation:drift 14s ease-in-out infinite alternate}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgb(0 0 0 / .28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+/* 80s VHS look */
+.vid video{filter:saturate(1.15) contrast(1.05);animation:vjit 6s steps(1) infinite}
+@keyframes vjit{0%,100%{transform:none}41%{transform:translateX(2px)}42%{transform:translateX(-1px)}43%{transform:none}77%{transform:translateX(-3px) skewX(.6deg)}78%{transform:none}}
+.noise{position:absolute;inset:-50%;background:url(media/noise.png);opacity:.22;animation:nz .5s steps(4) infinite;pointer-events:none}
+@keyframes nz{0%{transform:translate(0,0)}25%{transform:translate(-7%,4%)}50%{transform:translate(5%,-6%)}75%{transform:translate(-3%,-2%)}}
+.track{position:absolute;left:0;right:0;top:-20%;height:9%;background:linear-gradient(180deg,transparent,rgb(255 255 255 / .07) 35%,rgb(255 255 255 / .16) 50%,rgb(255 255 255 / .05) 65%,transparent);filter:blur(1px);mix-blend-mode:screen;animation:roll 9s linear infinite}
+.track::after{content:"";position:absolute;inset:40% 0;background:url(media/noise.png);opacity:.5}
+@keyframes roll{0%{top:-20%}60%,100%{top:120%}}
+.osd{position:absolute;left:max(5vw,18px);top:86px;font:600 clamp(14px,1.6vw,22px)/1.3 "VT323","Courier New",monospace;color:#f3efe8;letter-spacing:.08em;text-shadow:2px 0 rgb(233 47 45 / .8),-2px 0 rgb(80 160 255 / .7);opacity:.85;z-index:2}
+.osd b{font-weight:600;animation:blink 1.6s steps(1) infinite}
+.osd .ct{display:block;margin-top:2px}
+@keyframes blink{50%{opacity:0}}
+body:not(.home) .osd{display:none}
+@media (prefers-reduced-motion:reduce){.noise,.track,.vid video,.osd b{animation:none}.track{display:none}}
+@keyframes drift{to{transform:translate(6%,-4%) rotate(8deg) scale(1.1)}}
+.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;animation:kb 30s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.12) translateY(-2%)}}
+.vid{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}
+.vid.on{opacity:1}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#yt{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);object-fit:cover;pointer-events:none;border:0}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgb(7 6 10 / .45),rgb(7 6 10 / .15) 40%,rgb(15 13 18 / .95));transition:background .4s}
+body:not(.home) .stage{display:none}
+.hero{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;text-align:center;padding:110px max(5vw,18px) 90px}
+.logo{width:max-content;margin:0 auto;opacity:0;transform:scale(.82);filter:blur(12px);transition:opacity 1.4s cubic-bezier(.2,.7,.2,1),transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.4s}
+.in .logo{opacity:1;transform:none;filter:drop-shadow(0 0 40px rgb(233 47 45 / .45))}
+.logo img{height:clamp(150px,26vh,250px);width:auto}
+.word{width:clamp(300px,62vw,880px);margin:0 auto;opacity:0;transform:scale(1.18);filter:blur(18px) brightness(2.2);transition:opacity 2.2s cubic-bezier(.2,.7,.2,1),transform 3.2s cubic-bezier(.16,.8,.2,1),filter 2.4s cubic-bezier(.2,.7,.2,1)}
+.in .word{opacity:1;transform:none;filter:drop-shadow(0 0 40px rgb(233 47 45 / .55));animation:pulse 5s ease-in-out 3.2s infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 70px rgb(233 47 45 / .85)) drop-shadow(0 0 140px rgb(157 43 255 / .35))}}
+.hero .cue{opacity:0;transition:opacity 1s 3s}.in .cue{opacity:1}
+/* first screen after the video */
+.launch{position:relative;z-index:1;text-align:center;padding:clamp(90px,14vw,170px) max(5vw,18px);background:linear-gradient(180deg,transparent,rgb(15 13 18 / .92) 30%,var(--bg))}
+.launch .kicker{display:block;margin-bottom:10px}
+.launch h2{font-size:clamp(56px,11vw,150px);line-height:.92;margin:0 0 18px;letter-spacing:-.02em}
+.launch .lede{max-width:640px;margin:0 auto 34px;font-size:clamp(18px,2vw,22px);color:#ddd6e2}
+.launch .cta{opacity:1;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.launch .cta .btn{min-height:54px;padding:0 26px;font-size:16px}
+.word img{width:100%}
+body.home .nav:not(.solid) .mark{opacity:0;pointer-events:none}
+.mark{transition:opacity .3s}
+.mark img{height:36px;width:auto}
+.bigw{width:min(100%,520px);margin-top:36px;opacity:.16}
+.name{font-family:var(--disp);font-stretch:125%;font-weight:800;font-size:clamp(20px,3.2vw,34px);letter-spacing:.32em;margin:26px 0 8px;padding-left:.32em;opacity:0;transition:opacity 1s 1.3s}
+.tag{color:#d7d1dc;margin:0 auto 24px;opacity:0;transition:opacity .6s .35s}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;opacity:0;transition:opacity .6s .5s}
+.in .name,.in .tag,.in .cta{opacity:1}
+.cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:#cfc8d6;display:grid;justify-items:center;gap:8px}
+.cue i{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.heroInner{will-change:transform,opacity}
+
+/* player */
+.player{position:fixed;left:max(2vw,12px);bottom:max(2vw,12px);z-index:60;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:999px;background:rgb(23 20 28 / .88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 40px rgb(0 0 0 / .4)}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--hot);color:#fff;font-size:15px;cursor:pointer}
+.eq{display:flex;gap:3px;align-items:flex-end;height:18px}
+.eq span{width:3px;height:30%;background:var(--hot);border-radius:2px}
+.playing .eq span{animation:eq .9s ease-in-out infinite alternate}
+.eq span:nth-child(2){animation-delay:-.3s!important}.eq span:nth-child(3){animation-delay:-.6s!important}.eq span:nth-child(4){animation-delay:-.15s!important}
+@keyframes eq{from{height:20%}to{height:100%}}
+.pmeta{font-size:13px;line-height:1.3}
+.pmeta b{display:block;font-size:14px}
+.keep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);border-left:1px solid var(--line);padding-left:12px;cursor:pointer}
+.keep input{accent-color:var(--hot);width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:70;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* meet */
+.meet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:32px}
+.facts div{background:var(--bg);padding:18px 20px}
+.facts small{display:block;color:var(--mute);font-size:13px}
+.facts b{font-size:17px}
+.bio p:first-child{font-size:21px;line-height:1.5;color:var(--ink)}
+.bio p{color:#d4cdd9}
+
+.groupshot{margin:clamp(40px,6vw,80px) 0 0;position:relative;border-radius:22px;overflow:hidden}
+.groupshot img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 40%}
+.groupshot figcaption,.credit{font-size:13px;color:var(--mute);margin-top:12px}
+.groupshot figcaption{position:absolute;right:14px;bottom:12px;color:#e9e2ee;background:rgb(15 13 18 / .6);padding:4px 10px;border-radius:999px;margin:0}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.gal button{flex:none;min-width:auto;scroll-snap-align:start;padding:0;border:0;background:none;cursor:zoom-in;border-radius:16px;overflow:hidden;height:clamp(280px,42vw,460px)}
+.gal img{height:100%;width:auto;min-width:auto;max-width:none;transition:transform .6s}
+.gal button:hover img{transform:scale(1.04)}
+.lb{position:fixed;inset:0;z-index:90;background:rgb(7 6 10 / .94);display:none;place-items:center;padding:24px}
+.lb.open{display:grid}
+.lb.single .lp,.lb.single .ln{display:none}
+.lb img{max-height:86vh;max-width:94vw;border-radius:12px}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid #3a3442;background:rgb(15 13 18 / .7);color:#fff;font-size:18px;cursor:pointer}
+.lb .x{top:18px;right:18px}.lb .lp{left:18px;top:50%}.lb .ln{right:18px;top:50%}
+.lb p{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute);margin:0 auto}
+/* members */
+.head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.arrows{display:flex;gap:10px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:16px}
+.arrows button:hover{background:var(--ink);color:var(--bg)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,calc((100% - 40px)/3));gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.card{scroll-snap-align:start;margin:0}
+.photo{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--c,#9d2bff)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .photo img{transform:scale(1.04)}
+.ph{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 20%,rgb(255 255 255 / .25),transparent 60%),linear-gradient(160deg,var(--c),#0f0d12 85%)}
+.ph svg{position:absolute;bottom:0;left:50%;width:78%;transform:translateX(-50%);opacity:.5}
+.role{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgb(15 13 18 / .7);backdrop-filter:blur(6px);font-size:13px;font-weight:600}
+.card figcaption{padding:16px 4px 0}
+.card figcaption b{font-family:var(--disp);font-stretch:115%;font-size:22px;display:block}
+.card figcaption span{color:var(--mute);font-size:15px}
+.card .mrole{display:block;font-style:normal;color:var(--hot);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:4px 0 6px}
+
+/* feature (video shows through) */
+.feature{background:transparent;min-height:78vh;display:grid;align-items:end}
+.feature .box{max-width:560px;padding:32px;border-radius:22px;background:rgb(15 13 18 / .72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgb(255 255 255 / .1)}
+.featArt{width:110px;height:110px;border-radius:10px;float:right;margin:0 0 12px 18px;box-shadow:0 12px 30px rgb(0 0 0 / .5)}
+.kicker{color:var(--hot);font-weight:600;font-size:15px;margin-bottom:10px;display:block}
+
+/* shows */
+.shows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.gig{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);transition:background .2s}
+.gig:hover{background:rgb(255 255 255 / .02)}
+.date{font-family:var(--disp);font-stretch:125%;font-weight:800;line-height:1;white-space:nowrap}
+.date b{display:block;font-size:40px}.date small{font-size:14px;color:var(--hot);font-family:Inter;font-weight:600;letter-spacing:.02em}
+.where b{font-size:20px;display:block}.where span{color:var(--mute)}
+.gig .btn{min-height:44px;white-space:nowrap}
+.gig .price{display:block;margin-top:4px;color:var(--hot);font-weight:600;font-size:14px}
+.sold{color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap}
+.gig.none{grid-template-columns:minmax(0,1fr)}
+.gig.sub{display:block;padding:40px 0 10px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line)}
+.gig.sub span{font-size:15px}
+
+/* music */
+
+/* ---------- blog: old-school fanzine ---------- */
+.zine-band{background:#16131a}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px}
+.zcard{display:block;text-decoration:none;color:#1d1a17;background:#efe7d6;background-image:radial-gradient(rgb(0 0 0 / .05) 1px,transparent 1px);background-size:4px 4px;padding:26px 24px 24px;border-radius:3px;box-shadow:0 18px 40px rgb(0 0 0 / .45);transform:rotate(-.6deg);transition:transform .3s;position:relative}
+.zcard:nth-child(2n){transform:rotate(.7deg)}
+.zcard:hover{transform:rotate(0) translateY(-4px)}
+.zcard::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:22px;margin-left:-45px;background:rgb(233 220 180 / .75);transform:rotate(-3deg);box-shadow:0 1px 2px rgb(0 0 0 / .2)}
+.zdate{display:inline-block;font:700 13px/1 "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;color:#c2241f;border:2px solid #c2241f;padding:5px 8px;transform:rotate(-2deg);margin-bottom:14px}
+.zcard h3{font:400 26px/1.15 "Special Elite","Courier New",monospace;margin:0 0 10px;color:#141110}
+.zcard p{font:400 16px/1.55 "Courier Prime","Courier New",monospace;margin:0 0 14px;color:#3a332c}
+.zmore{font:700 14px/1 "Courier Prime",monospace;color:#c2241f;text-transform:uppercase;letter-spacing:.08em}
+.zempty{cursor:default}.zempty:hover{transform:rotate(-.6deg)}
+.zlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px}
+.zpost{max-width:760px;margin:0 auto;background:#efe7d6;background-image:radial-gradient(rgb(0 0 0 / .05) 1px,transparent 1px);background-size:4px 4px;color:#1d1a17;padding:clamp(26px,5vw,60px);border-radius:3px;box-shadow:0 30px 70px rgb(0 0 0 / .5)}
+.zpost h1{font:400 clamp(32px,5vw,52px)/1.08 "Special Elite","Courier New",monospace;margin:8px 0 6px;color:#141110}
+.zpost .zby{font:400 15px/1.4 "Courier Prime",monospace;color:#6a5f52;margin:0 0 26px;border-bottom:1px dashed #b6a88f;padding-bottom:18px}
+.zpost p,.zpost li{font:400 18px/1.7 "Courier Prime","Courier New",monospace;color:#231e19}
+.zpost h2{font:400 26px/1.2 "Special Elite",monospace;margin:34px 0 8px;color:#141110}
+.zpost blockquote{margin:24px 0;padding:6px 0 6px 18px;border-left:4px solid #c2241f;font-style:italic}
+.zpost a{color:#c2241f}
+.zpost img{width:100%;border:8px solid #fff;box-shadow:0 6px 18px rgb(0 0 0 / .25);margin:18px 0;transform:rotate(-.8deg)}
+.zback{display:inline-block;margin-bottom:22px;font:700 14px/1 "Courier Prime",monospace;text-transform:uppercase;letter-spacing:.08em;color:#c2241f;text-decoration:none}
+.zsign{font:400 22px/1.3 "Special Elite",monospace;margin-top:30px}
+.follow{margin-top:26px;color:var(--mute)}.follow a{color:var(--fg)}
+.subhead{margin:46px 0 4px;font-size:22px;color:var(--mute)}
+.soon-store{display:flex;gap:28px;align-items:center;padding:clamp(22px,4vw,44px);border:1px dashed var(--line);border-radius:24px}
+.soon-store img{width:90px;opacity:.85}.soon-store h2{margin:0 0 6px}.soon-store p{color:var(--mute);margin:0}
+.plist{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin:72px 0 0;padding:clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgb(30 215 96 / .10),rgb(157 43 255 / .10))}
+.plist img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}
+.plist h3{font-size:clamp(26px,3vw,38px);margin:4px 0 8px}.plist p{color:var(--mute);margin:0 0 18px}
+.plist iframe{grid-column:1/-1;width:100%;height:352px;border:0;border-radius:12px}
+@media(max-width:640px){.plist{grid-template-columns:minmax(0,1fr)}.plist img{max-width:240px}}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+.cover{aspect-ratio:1;border-radius:16px;position:relative;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,var(--a),var(--b))}
+.cover img{width:34%;opacity:.92}
+.cover img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1}
+.rel h3{margin-top:16px}.rel p{color:var(--mute);margin:.3em 0 .8em}
+.stream{display:flex;gap:10px;flex-wrap:wrap}
+.stream a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);text-decoration:none}
+.stream a:hover{background:var(--ink);color:var(--bg)}
+.credits{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:22px 0 0;font-size:15px}
+.credits dt{color:var(--mute)}.credits dd{margin:0}
+.stills button{height:clamp(200px,26vw,320px)}
+.wrapshot{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:center;margin:56px 0 0}
+.wrapshot button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px;overflow:hidden;display:block}
+.wrapshot img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .6s}.wrapshot button:hover img{transform:scale(1.03)}
+.wrapshot h3{font-size:32px;margin:4px 0 10px}.wrapshot p{color:var(--mute)}
+@media(max-width:860px){.wrapshot{grid-template-columns:minmax(0,1fr)}}
+.trailer{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center;margin:0 0 80px}
+.trailer video{width:100%;aspect-ratio:720/940;border-radius:20px;background:#000;object-fit:cover;box-shadow:0 30px 80px rgb(157 43 255 / .25)}
+@media(max-width:600px){.trailer{grid-template-columns:minmax(0,1fr)}.trailer video{max-width:320px;margin:0 auto}}
+.watch{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center;margin-bottom:72px}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:opacity .3s,transform .6s}
+.thumb:hover img{opacity:1;transform:scale(1.03)}
+.thumb .pl{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-size:26px;color:#fff;box-shadow:0 0 0 12px rgb(233 47 45 / .25)}
+.thumb .ph{background:radial-gradient(50% 60% at 30% 40%,rgb(157 43 255 / .6),transparent),radial-gradient(50% 60% at 70% 60%,rgb(233 47 45 / .5),transparent),#111}
+
+/* find us */
+.socials{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.soc{display:flex;align-items:center;gap:14px;padding:20px;border-radius:16px;border:1px solid var(--line);text-decoration:none;background:var(--bg);transition:border-color .2s,transform .2s}
+.soc:hover{border-color:var(--hot);transform:translateY(-3px)}
+.soc i{font-size:24px;width:28px;text-align:center}
+.soc b{display:block}.soc small{color:var(--mute)}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.lines{display:grid;gap:18px;margin-top:26px}
+.lines div{border-left:3px solid var(--hot);padding-left:16px}
+.lines small{display:block;color:var(--mute);font-size:14px}
+.lines b{font-size:17px;word-break:break-word}
+form{display:grid;gap:14px}
+label{font-size:14px;font-weight:500;display:grid;gap:6px}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--hot);outline:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 220px}
+.ok{color:#7ee2a8;font-size:15px;min-height:1.4em;margin:0}
+
+/* page heads */
+.phead{padding:150px max(5vw,18px) 40px;background:radial-gradient(60% 120% at 85% 0%,rgb(157 43 255 / .35),transparent 60%),radial-gradient(50% 100% at 10% 0%,rgb(233 47 45 / .25),transparent 60%),var(--bg)}
+.phead h1{font-size:clamp(48px,9vw,110px)}
+[data-view]{display:none}
+[data-view].show-view{display:block}
+
+/* footer */
+footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(--line);padding:56px max(5vw,18px) 110px}
+.foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:center}
+.big{font-family:var(--disp);font-stretch:125%;font-weight:800;font-size:clamp(44px,10vw,140px);line-height:.9;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.5px #3a3442;margin-top:40px;user-select:none}
+.ficons{display:flex;gap:10px;flex-wrap:wrap}
+.ficons a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);text-decoration:none}
+.ficons a:hover{background:var(--hot);border-color:var(--hot)}
+.fine{color:var(--mute);font-size:13px;margin-top:20px}
+.seenat{position:relative;z-index:1;background:#0c0a0f;border-top:1px solid var(--line);padding:38px max(5vw,18px);text-align:center}
+.seenat .kicker{display:block;margin-bottom:18px}
+.seenrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 40px}
+.seenrow a,.seenrow span{display:flex;align-items:center;justify-content:center;min-height:64px;text-decoration:none;color:var(--fg);opacity:.75;transition:opacity .3s}
+.seenrow a:hover{opacity:1}
+.seenrow img{max-height:64px;max-width:220px;width:auto;height:auto}
+.seenrow a:has(img),.seenrow span:has(img){opacity:.9}
+.badge{flex-direction:column;padding:12px 26px;border:1px solid var(--line);border-radius:999px;font:800 16px/1.1 "Archivo",sans-serif;font-stretch:115%;letter-spacing:.02em;text-transform:uppercase}
+.badge small{display:block;font:500 12px/1.4 "Inter",sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);margin-top:3px}
+
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.seen{opacity:1;transform:none}
+
+@media(max-width:860px){
+ .links{display:none;position:fixed;top:70px;left:12px;right:12px;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:10px}
+ .links.open{display:flex}
+ .links a{padding:14px 16px;font-size:17px}
+ .menu{display:grid;place-items:center}
+ .nav .btn{display:none}
+ .meet,.contact,.watch{grid-template-columns:minmax(0,1fr)}
+ .rail{grid-auto-columns:minmax(240px,78%)}
+}
+@media(max-width:600px){
+ .gig{grid-template-columns:84px minmax(0,1fr);gap:8px 16px}
+ .gig>:last-child{grid-column:2;justify-self:start}
+ .date b{font-size:32px}
+ .keep span{display:none}
+ .pmeta{display:none}
+ .feature .box{padding:22px}
+ .cue{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body class="home">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="nn" viewBox="0 0 120 100"><path d="M12 88V12l38 76V12M70 88V12l38 76V12" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="miter" stroke-linecap="square"/></symbol>
+</svg>
+
+<nav class="nav" id="nav">
+ <a class="mark" href="#home" aria-label="Channeled home"><img src="media/logo-emblem.png" alt="">Channeled</a>
+ <div class="links" id="links">
+  <a href="#home" data-link="home">Home</a>
+  <a href="#music" data-link="music">Music</a>
+  <a href="#tour" data-link="tour">Tour</a>
+  <a href="#blog" data-link="blog">Blog</a>
+  <a href="#store" data-link="store">Store</a>
+  <a href="#find-us" data-link="find-us">Find us</a>
+ </div>
+ <a class="btn hot" href="#tour">Tickets</a>
+ <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+</nav>
+
+<!-- Video stage: plays media/hero.mp4 if you add it, otherwise the YouTube video -->
+<div class="stage" aria-hidden="true">
+ <div class="glow"></div>
+ <img class="poster" src="media/band-1.jpg" alt="">
+ <div class="vid" id="vid"><video id="hv" muted loop playsinline preload="auto"></video><div id="yt"></div></div>
+ <div class="scan"></div>
+ <div class="noise"></div>
+ <div class="track"></div>
+ <div class="shade" id="shade"></div>
+ <div class="osd"><b>PLAY ►</b><span class="ct" id="osdCt">SP 0:00:00</span></div>
+</div>
+
+<!-- ================= HOME ================= -->
+<main data-view="home">
+ <header class="hero" id="hero">
+  <div class="heroInner" id="heroInner">
+   <h1 class="word"><img src="media/logo-wordmark.png" alt="Channeled"></h1>
+  </div>
+  <div class="cue"><span>Scroll</span><i class="fa-solid fa-chevron-down"></i></div>
+ </header>
+
+ <section class="launch" id="start">
+  <span class="kicker rv">New single + music video · out now</span>
+  <h2 class="rv">Come Home</h2>
+  <p class="lede rv">Wherever you’ve been, the door’s open. Rock, a wrestling ring and a crowd on its feet, filmed in Papakura.</p>
+  <div class="cta rv">
+   <a class="btn hot" id="heroWatch" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Watch the video</a>
+   <button class="btn" id="heroSound"><i class="fa-solid fa-play"></i> Play “Come Home”</button>
+   <a class="btn" href="https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> Follow</a>
+   <a class="btn" href="#subscribe"><i class="fa-regular fa-envelope"></i> Subscribe</a>
+  </div>
+ </section>
+
+ <section class="band" id="meet">
+  <div class="wrap meet">
+   <div class="rv">
+    <span class="kicker">Meet Channeled</span>
+    <h2>A new line-up. A new sound.</h2>
+    <div class="facts" id="facts"></div>
+   </div>
+   <div class="bio rv" id="bio"></div>
+  </div>
+  <figure class="wrap groupshot rv"><img src="media/band-2.jpg" alt="Channeled — the four members on stage under purple light" loading="lazy"><figcaption>Photo: Luke Andrew</figcaption></figure>
+ </section>
+
+ <section class="band alt" id="band">
+  <div class="wrap">
+   <div class="head rv">
+    <div><span class="kicker">The band</span><h2>Say hello</h2></div>
+    <div class="arrows"><button id="prev" aria-label="Previous member"><i class="fa-solid fa-arrow-left"></i></button><button id="next" aria-label="Next member"><i class="fa-solid fa-arrow-right"></i></button></div>
+   </div>
+   <div class="rail" id="rail" tabindex="0" aria-label="Band members"></div>
+  </div>
+ </section>
+
+<section class="seenat" id="seen" aria-label="As seen at">
+ <span class="kicker">As seen at</span>
+ <div class="seenrow" id="seenrow"></div>
+</section>
+
+
+
+ <section class="band">
+  <div class="wrap">
+   <div class="head rv"><div><span class="kicker">Our music</span><h2>Press play</h2></div><a class="btn" href="#music">All music <i class="fa-solid fa-arrow-right"></i></a></div>
+   <div class="rel rv" id="homeRel"></div>
+   <p class="follow rv"><a href="https://open.spotify.com/playlist/3KdggaSbc4UaEpfgzHAlhf" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> The “We Are Channeled” playlist</a> · <a href="https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j" target="_blank" rel="noopener">Follow us on Spotify</a></p>
+  </div>
+ </section>
+
+ <section class="band alt">
+  <div class="wrap">
+   <div class="head rv"><div><span class="kicker">Live</span><h2>Coming up</h2></div><a class="btn" href="#tour">All dates <i class="fa-solid fa-arrow-right"></i></a></div>
+   <ul class="shows rv" id="homeShows"></ul>
+   <h3 class="subhead rv">Where we’ve been</h3>
+   <ul class="shows rv" id="homePast"></ul>
+  </div>
+ </section>
+
+ <section class="band" id="photos">
+  <div class="wrap">
+   <div class="head rv"><div><span class="kicker">Photos</span><h2>Live and loud</h2></div><div class="arrows"><button id="gprev" aria-label="Previous photo"><i class="fa-solid fa-arrow-left"></i></button><button id="gnext" aria-label="Next photo"><i class="fa-solid fa-arrow-right"></i></button></div></div>
+   <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery"></div>
+   <p class="credit">All photos by Luke Andrew.</p>
+  </div>
+ </section>
+
+ <section class="band zine-band" id="homeBlog">
+  <div class="wrap">
+   <div class="head rv"><div><span class="kicker">The blog</span><h2>Liner notes</h2></div><a class="btn" href="#blog">All posts <i class="fa-solid fa-arrow-right"></i></a></div>
+   <div class="zgrid rv" id="homePosts"></div>
+  </div>
+ </section>
+
+<section class="band alt" id="subscribe">
+  <div class="wrap contact">
+   <div class="rv"><span class="kicker">Stay in the loop</span><h2>First to hear. First in line.</h2><p class="lede">New releases, ticket pre-sales and the odd behind-the-scenes moment. No spam, ever.</p></div>
+   <form class="rv" id="news">
+    <label>Email address<div class="row"><input type="email" name="email" required placeholder="you@example.com" autocomplete="email"><button class="btn hot" type="submit">Sign me up</button></div></label>
+    <p class="ok" id="newsOk" role="status"></p>
+   </form>
+  </div>
+ </section>
+</main>
+
+<!-- ================= MUSIC ================= -->
+<main data-view="music">
+ <header class="phead"><div class="wrap"><span class="kicker">Music</span><h1>Hear us</h1><p class="lede">Watch, stream and follow Channeled wherever you listen.</p></div></header>
+ <section class="band">
+  <div class="wrap">
+   <div class="watch">
+    <a class="thumb" id="ytThumb" target="_blank" rel="noopener" aria-label="Watch on YouTube"><div class="ph"></div><img id="ytImg" alt="" onerror="this.remove()"><span class="pl"><i class="fa-solid fa-play"></i></span></a>
+    <div><span class="kicker">Latest video</span><h2 id="vidTitle">Come Home</h2><p class="lede">The official music video. Opens on YouTube. Like it, share it, turn it up.</p><dl class="credits" id="credits"></dl></div>
+   </div>
+   <div class="trailer">
+    <video id="trailer" controls playsinline preload="metadata" poster="media/trailer-poster.jpg"></video>
+    <div><span class="kicker">Official trailer</span><h2>Twenty seconds of Come Home</h2><p class="lede">Rock, pro wrestling and a crowd on its feet. Made to share: post it, send it, tag @channelednz.</p><div class="row"><a class="btn hot" id="trailerYT" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Watch the full video</a></div></div>
+   </div>
+   <div class="head"><div><span class="kicker">Inside the video</span><h2>Scenes from Come Home</h2></div><div class="arrows"><button id="sprev" aria-label="Previous still"><i class="fa-solid fa-arrow-left"></i></button><button id="snext" aria-label="Next still"><i class="fa-solid fa-arrow-right"></i></button></div></div>
+   <div class="gal stills" id="stills" tabindex="0" aria-label="Stills from the Come Home video"></div>
+   <p class="credit">Stills from the “Come Home” music video, directed by Guy Pigden.</p>
+   <div class="head" style="margin-top:72px"><div><span class="kicker">Behind the scenes</span><h2>Making Come Home</h2></div><div class="arrows"><button id="bprev" aria-label="Previous photo"><i class="fa-solid fa-arrow-left"></i></button><button id="bnext" aria-label="Next photo"><i class="fa-solid fa-arrow-right"></i></button></div></div>
+   <p class="lede" style="margin:-8px 0 22px">One day at Off Broadway Theatre in Papakura: a wrestling ring, a stage, a crowd with cardboard signs, and a film crew in the middle of it all.</p>
+   <div class="gal stills" id="bts" tabindex="0" aria-label="Behind-the-scenes photos from the Come Home shoot"></div>
+   <p class="credit" id="btsCap">Behind-the-scenes photos by Luke Andrew. Tap a photo to see it full size.</p>
+   <div class="head" style="margin-top:80px"><div><span class="kicker">Releases</span><h2>Discography</h2></div></div>
+   <div class="rel" id="rel"></div>
+   <p class="note" id="relNote"></p>
+   <div class="plist" id="plist">
+    <img src="media/cover-playlist.jpg" alt="We Are Channeled playlist cover" loading="lazy">
+    <div><span class="kicker">Featured playlist</span><h3>We Are Channeled</h3><p>Our pick of Channeled tracks, all in one place. Hit follow so you never miss a new one.</p>
+    <a class="btn hot" href="https://open.spotify.com/playlist/3KdggaSbc4UaEpfgzHAlhf" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i> Listen on Spotify</a></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<!-- ================= TOUR ================= -->
+<main data-view="tour">
+ <header class="phead"><div class="wrap"><span class="kicker">Tour</span><h1>Come see us live</h1><p class="lede">Every date, every city. Grab tickets before they go.</p></div></header>
+ <section class="band">
+  <div class="wrap">
+   <ul class="shows" id="allShows"></ul>
+   <p class="note" id="tourNote"></p>
+   <div class="head" style="margin-top:80px"><div><span class="kicker">Live</span><h2>On stage</h2></div><div class="arrows"><button id="lprev" aria-label="Previous photo"><i class="fa-solid fa-arrow-left"></i></button><button id="lnext" aria-label="Next photo"><i class="fa-solid fa-arrow-right"></i></button></div></div>
+   <div class="gal stills" id="live" tabindex="0" aria-label="Live photos of Channeled"></div>
+   <p class="credit">Live photos by Luke Andrew.</p>
+   <div class="head" style="margin-top:80px"><div><span class="kicker">Want us in your town?</span><h2>Book Channeled</h2></div><a class="btn hot" href="#find-us">Get in touch</a></div>
+  </div>
+ </section>
+</main>
+
+<!-- ================= BLOG ================= -->
+<main data-view="blog">
+ <header class="phead"><div class="wrap"><span class="kicker">The blog</span><h1>Liner notes</h1><p class="lede">Remember reading the sleeve while the record played? This is that. Stories behind the songs, the gear, the gigs and the records that made us.</p></div></header>
+ <section class="band zine-band"><div class="wrap">
+  <div id="blogList" class="zlist"></div>
+  <article id="blogPost" class="zpost" hidden></article>
+ </div></section>
+</main>
+
+<!-- ================= STORE ================= -->
+<main data-view="store">
+ <header class="phead"><div class="wrap"><span class="kicker">Store</span><h1>Merch coming soon</h1><p class="lede">Shirts, music and more are on the way. Follow <a href="https://www.instagram.com/channelednz/" target="_blank" rel="noopener">@channelednz</a> to hear the moment the store opens.</p></div></header>
+ <section class="band"><div class="wrap">
+  <div class="soon-store"><img src="media/logo-emblem.png" alt=""><div><h2>Watch this space</h2><p>In the meantime, stream us on <a href="#music">the Music page</a> or grab tickets on <a href="#tour">the Tour page</a>.</p></div></div>
+ </div></section>
+</main>
+
+<!-- ================= FIND US ================= -->
+<main data-view="find-us">
+ <header class="phead"><div class="wrap"><span class="kicker">Find us</span><h1>Everywhere we are</h1><p class="lede">Follow along, stream the music or drop us a line about shows, press and bookings.</p></div></header>
+ <section class="band">
+  <div class="wrap"><div class="socials" id="socials"></div></div>
+ </section>
+ <section class="band alt">
+  <div class="wrap contact">
+   <div>
+    <span class="kicker">Contact</span><h2>Let's make some noise</h2>
+    <div class="lines" id="lines"></div>
+   </div>
+   <form id="contact">
+    <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>What's it about?<select name="topic"><option>Booking a show</option><option>Press / interview</option><option>Just saying hi</option></select></label>
+    <label>Message<textarea name="message" required></textarea></label>
+    <button class="btn hot" type="submit" style="justify-self:start">Send message</button>
+    <p class="ok" id="contactOk" role="status"></p>
+   </form>
+  </div>
+ </section>
+</main>
+
+
+<footer>
+ <div class="wrap">
+  <div class="foot">
+   <a class="mark" href="#home"><img src="media/logo-emblem.png" alt="">Channeled</a>
+   <div class="ficons" id="ficons"></div>
+  </div>
+  <img class="bigw" src="media/logo-wordmark-white.png" alt="">
+  <p class="fine">© <span id="yr"></span> Channeled. All rights reserved. Photography by Luke Andrew. “Come Home” music video funded by NZ On Air.</p>
+ </div>
+</footer>
+
+<div class="player" id="player">
+ <button class="play" id="play" aria-label="Play music"><i class="fa-solid fa-play"></i></button>
+ <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+ <div class="pmeta"><b>Channeled</b><span id="pstate">Come Home</span></div>
+ <label class="keep"><input type="checkbox" id="keep" checked><span>Keep playing as I scroll</span></label>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer"><img id="lbImg" alt=""><button class="x" id="lbX" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><button class="lp" id="lbP" aria-label="Previous photo"><i class="fa-solid fa-arrow-left"></i></button><button class="ln" id="lbN" aria-label="Next photo"><i class="fa-solid fa-arrow-right"></i></button><p id="lbCap">Photo: Luke Andrew</p></div>
+
+<script>
+{
+/* ===================================================================
+   EDIT YOUR BAND INFO HERE — everything on the site comes from CONFIG
+   =================================================================== */
+const CONFIG = {
+  youtubeId: "oF2AkdvBcPA",            // "Come Home" official video: hero + "Watch" links
+  heroMp4: "media/hero.mp4",           // wide highlight loop from the Come Home video (computers)
+  heroPhone: "media/hero-phone.mp4",   // vertical trailer, muted (phones)
+  trailer: "media/trailer.mp4",        // official trailer with sound (Music page)
+  track: "media/channeled.mp3",        // the song that plays when someone presses play
+  trackTitle: "Come Home",
+  facts: [["Based in","Auckland, NZ"],["Sound","Alternative rock"],["Formed","2018"],["Line-up","Four-piece"]],
+  bio: [
+    "Channeled are back. Led by musician, songwriter and producer Ben Ruegg, the Auckland rock project is entering a new chapter: a refreshed line-up, a heavier sound and a renewed live show.",
+    "Established in 2018 as Ben's studio rock project, Channeled blends alternative rock with heavier, experimental influences and ambitious visual storytelling. Longtime collaborator Michelle Anderton is on bass. Ben and Michelle's musical relationship goes back to 1998 at Papakura High School. They are joined by new members Damen Newby on guitar and Nico Leiseder on drums, who bring fresh energy and a new dynamic to the band.",
+    "The new single \u201cCome Home\u201d arrives with a cinematic music video that joins alternative rock, professional wrestling and 1980s spectacle. Beneath it sits a deeper message about the voices of those who came before us: listening means acting. A new line-up. A new sound. A story worth hearing."
+  ],
+  members: [
+    {name:"Ben Ruegg",        role:"Vocals & guitar", line:"Songwriter, producer and founder of Channeled.", photo:"media/member3.jpg", c:"#9d2bff"},
+    {name:"Michelle Anderton", role:"Bass",  line:"Longtime collaborator; making music with Ben since 1998.",  photo:"media/member2.jpg", c:"#e92f2d"},
+    {name:"Damen Newby",      role:"Guitar", line:"New to the line-up, adding weight to the heavier sound.", photo:"media/member4.jpg", c:"#e92f2d"},
+    {name:"Nico Leiseder",    role:"Drums", line:"New to the line-up, bringing fresh energy behind the kit.", photo:"media/member1.jpg", c:"#9d2bff"}
+  ],
+  gallery: ["media/gallery-1.jpg","media/gallery-2.jpg","media/gallery-3.jpg","media/gallery-4.jpg","media/gallery-5.jpg","media/gallery-6.jpg","media/gallery-7.jpg","media/gallery-8.jpg","media/band-1.jpg"],
+  photoCredit: "Luke Andrew",
+  bts: [
+    ["media/bts-1.jpg","Rolling on the band: Channeled on stage with the camera crew"],
+    ["media/bts-2.jpg","At the monitors: watching the action back between takes"],
+    ["media/bts-3.jpg","The crowd brings the signs: COME HOME"],
+    ["media/bts-4.jpg","Ben mid-take with Nico and Michelle"],
+    ["media/bts-5.jpg","The referee counts it: one of the big ring moments"],
+    ["media/bts-6.jpg","Getting the shot: the crew in the ring"],
+    ["media/bts-7.jpg","Champion: the belt goes up"],
+    ["media/bts-8.jpg","Setting up the Steadicam"],
+    ["media/bts-9.jpg","Channeled on set between takes"],
+    ["media/bts-10.jpg","The crowd on its feet"],
+    ["media/bts-wrap.jpg","That’s a wrap: cast and crew in the ring after filming"]
+  ],
+  /* BLOG: your posts come from the "Blog" tab of your Google Sheet (see blogSheetCsv below). */
+  posts: [],
+  blogSheetCsv: "",   // paste the Blog tab's "Publish to web" CSV link here
+  live: [
+    ["media/live-1.jpg","Ben on vocals, with Damen on guitar"],
+    ["media/live-2.jpg","Michelle on bass"],
+    ["media/live-3.jpg","Damen on guitar"],
+    ["media/live-4.jpg","Nico on drums"],
+    ["media/live-5.jpg","Ben, mid-song"],
+    ["media/live-6.jpg","Michelle locking in with the kit"],
+    ["media/live-7.jpg","Two guitars, one riff"],
+    ["media/live-8.jpg","Channeled live: Michelle, Ben and Damen"]
+  ],
+  stills: ["media/still-1.jpg","media/still-2.jpg","media/still-3.jpg","media/still-4.jpg","media/still-5.jpg","media/still-6.jpg","media/still-7.jpg"],
+  // status: "tickets" (needs url), "soon", "sold", "free". Past dates move to "Recent shows" automatically.
+  shows: [
+    {date:"2026-11-21", city:"The Retro Event", venue:"Full one-hour set", url:"", status:"soon"},
+    {date:"2026-11-22", city:"Papakura Christmas Festival", venue:"Bruce Pulman Park, Papakura", url:"", status:"free"}
+  ],
+  releases: [
+    {title:"Come Home", year:"2026", type:"Single + music video", cover:"media/cover-come-home.jpg", a:"#e92f2d", b:"#9d2bff",
+      links:{spotify:"https://open.spotify.com/album/0GfdgqjEi1kIakHZEGiqwt", apple:"https://music.apple.com/nz/artist/channeled/1480457498", ytmusic:"https://music.youtube.com/@channeled", youtube:"https://www.youtube.com/watch?v=oF2AkdvBcPA"}},
+    {title:"After", year:"2025", type:"Album · 9 songs", cover:"media/cover-after.jpg", a:"#e9a52d", b:"#0f0d12",
+      links:{spotify:"https://open.spotify.com/album/1XN09UyqawRZ1ph1XV04vf", apple:"https://music.apple.com/nz/artist/channeled/1480457498", ytmusic:"https://music.youtube.com/@channeled"}},
+    {title:"Before", year:"2024", type:"Album · 18 songs", cover:"media/cover-before.jpg", a:"#e92f2d", b:"#0f0d12",
+      links:{spotify:"https://open.spotify.com/album/1A6pzIpRFhr6eiV0dOISpg", apple:"https://music.apple.com/nz/artist/channeled/1480457498", ytmusic:"https://music.youtube.com/@channeled"}},
+    {title:"I Heard Penelope Sing", year:"2020", type:"Album · 12 songs (Remaster)", cover:"media/cover-penelope.jpg", a:"#9d2bff", b:"#0f0d12",
+      links:{spotify:"https://open.spotify.com/album/3dfOAtGsPyV2WhTO7xnhaX", apple:"https://music.apple.com/nz/artist/channeled/1480457498", ytmusic:"https://music.youtube.com/@channeled"}}
+  ],
+  /* "As seen at" strip above the footer. Add a logo file path (e.g. "media/logo-armageddon.png") to show the logo instead of the text badge. */
+  seenAt: [
+    {name:"Armageddon Expo", note:"2026", logo:"media/logo-armageddon.png", url:"https://www.armageddonexpo.com"},
+    {name:"The Retro Event", note:"2026", logo:"media/logo-retro-event.png", url:""}
+  ],
+  credits: [["Director","Guy Pigden"],["Cinematographer","Isaac Newcombe"],["Colourist","Paul Handley"],["Producer","Annamarie Connors (Lady Reffington)"],["Production","Savage Productions"],["Location","Off Broadway Theatre, Papakura"],["Featuring","Referee Conan Dobell, with wrestlers Jayrilla (Jeremy Barrack) and Will Stone"],["Funded by","NZ On Air"]],
+  socials: [
+    {icon:"fa-brands fa-spotify",   name:"Spotify",     handle:"Channeled", url:"https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"},
+    {icon:"fa-brands fa-apple",     name:"Apple Music", handle:"Channeled", url:"https://music.apple.com/nz/artist/channeled/1480457498"},
+    {icon:"fa-brands fa-youtube",   name:"YouTube",     handle:"Come Home (official video)", url:"https://www.youtube.com/watch?v=oF2AkdvBcPA"},
+    {icon:"fa-solid fa-circle-play",name:"YouTube Music", handle:"@channeled", url:"https://music.youtube.com/@channeled"},
+    {icon:"fa-brands fa-instagram", name:"Instagram",   handle:"@channelednz", url:"https://www.instagram.com/channelednz/"},
+    {icon:"fa-brands fa-facebook",  name:"Facebook",    handle:"Channeled NZ", url:"https://www.facebook.com/channelednz/"}
+  ],
+  contact: [["Bookings & press","Send us a message with the form"],["Socials","DM @channelednz on Instagram"],["Based in","Auckland, Aotearoa New Zealand"]],
+  // TOUR DATES FROM GOOGLE SHEETS: paste your sheet's "Publish to web" CSV link here.
+  // When set, the sheet replaces the "shows" list above (the list above is the backup if the sheet can't load).
+  showsSheetCsv: "",
+  formEndpoint: ""   // paste a Formspree (or similar) URL here to receive messages & sign-ups by email
+};
+const SAMPLE = false; // set to true to show "sample" notes
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ytUrl = "https://youtu.be/" + CONFIG.youtubeId;
+const toast = (t) => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),3200); };
+
+/* ---------- render content ---------- */
+$("#facts").innerHTML = CONFIG.facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
+$("#bio").innerHTML = CONFIG.bio.map(p=>`<p>${esc(p)}</p>`).join("") + (SAMPLE?`<p class="note">Sample bio — replace it with your own words in the CONFIG section.</p>`:"");
+
+const silhouette = `<svg viewBox="0 0 200 220"><circle cx="100" cy="70" r="44" fill="#fff"/><path d="M14 220c4-58 40-92 86-92s82 34 86 92z" fill="#fff"/></svg>`;
+$("#rail").innerHTML = CONFIG.members.map(m=>`<figure class="card"><div class="photo" style="--c:${esc(m.c)}"><div class="ph">${silhouette}</div><img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" onerror="this.remove()"></div><figcaption><b>${esc(m.name)}</b><em class="mrole">${esc(m.role)}</em><span>${esc(m.line||m.role)}</span></figcaption></figure>`).join("");
+
+const fmt = d => { const [y,m,dd]=d.split("-").map(Number); const dt=new Date(y,m-1,dd); return {day:String(dd).padStart(2,"0"), mon:dt.toLocaleString("en",{month:"short"}), wk:dt.toLocaleString("en",{weekday:"short"}), y}; };
+const showRow = s => { const f=fmt(s.date); const st=s.status==="tickets"&&!/^https?:/.test(s.url||"")?"soon":s.status; const act = st==="played"?`<span class="sold">Played</span>`: st==="free"?`<span class="sold">Free entry</span>`: st==="sold"?`<span class="sold">Sold out</span>`: st==="soon"?`<span class="sold">On sale soon</span>`:`<a class="btn hot" href="${esc(s.url)}" target="_blank" rel="noopener">Tickets</a>`;
+  return `<li class="gig"><div class="date"><b>${f.day}</b><small>${f.mon} ${f.y}</small></div><div class="where"><b>${esc(s.city)}</b><span>${esc(f.wk)}${s.time?" "+esc(s.time):""}${s.venue?" · "+esc(s.venue):""}${s.town?", "+esc(s.town):""}</span>${s.price&&st!=="played"?`<small class="price">${esc(s.price)}</small>`:""}</div>${act}</li>`; };
+const today = (()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
+const renderShows = list => {
+const shows = [...list].sort((a,b)=>a.date<b.date?-1:1);
+const upcoming = shows.filter(x=>x.date>=today), recent = shows.filter(x=>x.date<today).reverse();
+const empty = `<li class="gig none"><div class="where"><b>New dates coming soon</b><span>Follow <a href="https://www.instagram.com/channelednz/" target="_blank" rel="noopener">@channelednz</a> to be first to hear.</span></div></li>`;
+const pastRow = s => showRow({...s, status:"played"});
+$("#homeShows").innerHTML = upcoming.length ? upcoming.slice(0,4).map(showRow).join("") : empty;
+$("#homePast").innerHTML = recent.slice(0,4).map(pastRow).join("");
+$(".subhead").hidden = !recent.length;
+$("#allShows").innerHTML = (upcoming.length ? upcoming.map(showRow).join("") : empty) + (recent.length ? `<li class="gig sub"><span>Recent shows</span></li>` + recent.map(pastRow).join("") : "");
+};
+renderShows(CONFIG.shows);
+/* ---------- tour dates from Google Sheets ---------- */
+const parseCSV = t => { const rows=[]; let r=[],c="",q=false;
+  for (let i=0;i<t.length;i++){ const ch=t[i];
+    if (q){ if(ch==='"'){ if(t[i+1]==='"'){c+='"';i++;} else q=false; } else c+=ch; }
+    else if (ch==='"') q=true; else if (ch===','){ r.push(c); c=""; }
+    else if (ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; r.push(c); rows.push(r); r=[]; c=""; }
+    else c+=ch; }
+  if (c!==""||r.length){ r.push(c); rows.push(r); } return rows; };
+const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const toISO = v => { v=String(v).trim(); let m;
+  if ((m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  if ((m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))) { const y=m[3].length===2?"20"+m[3]:m[3]; return `${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; } // NZ day/month/year
+  if ((m=v.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(\d{4})$/i)) && MONTHS[m[2].toLowerCase()]) return `${m[3]}-${String(MONTHS[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  return ""; };
+const STATUS = v => { v=String(v).toLowerCase(); if(/sold/.test(v)) return "sold"; if(/free/.test(v)) return "free"; if(/soon|tba|tbc|announce/.test(v)) return "soon"; if(/played|past|done/.test(v)) return "played"; return "tickets"; };
+if (CONFIG.showsSheetCsv) {
+  fetch(CONFIG.showsSheetCsv, {cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{
+    const rows = parseCSV(t).filter(r=>r.some(c=>c.trim())); if (rows.length<1) return;
+    const head = rows[0].map(h=>h.trim().toLowerCase()); const col = k => head.findIndex(h=>h.startsWith(k));
+    const iD=col("date"), iE=col("event"), iV=col("venue"), iT=col("town"), iH=col("start"), iP=col("price"), iL=col("ticket"), iS=col("status");
+    const g = (r,i) => i<0 ? "" : String(r[i]||"").trim();
+    const list = rows.slice(1).map(r=>({date:toISO(g(r,iD)), city:g(r,iE), venue:g(r,iV), town:g(r,iT), time:g(r,iH), price:g(r,iP), url:g(r,iL), status:STATUS(g(r,iS))})).filter(x=>x.date&&x.city);
+    renderShows(list);
+  }).catch(()=>{ /* keep the backup list */ });
+}
+if (SAMPLE) $("#tourNote").textContent = "Sample dates — replace them with your real shows in the CONFIG section.";
+
+const ICONS={spotify:["fa-brands fa-spotify","Spotify"],apple:["fa-brands fa-apple","Apple Music"],youtube:["fa-brands fa-youtube","YouTube"],bandcamp:["fa-brands fa-bandcamp","Bandcamp"],ytmusic:["fa-solid fa-circle-play","YouTube Music"]};
+$("#rel").innerHTML = CONFIG.releases.map(r=>`<article><div class="cover" style="--a:${esc(r.a)};--b:${esc(r.b)}">${r.cover?`<img class="art" src="${esc(r.cover)}" alt="${esc(r.title)} artwork" loading="lazy">`:`<img src="media/logo-emblem.png" alt="">`}</div><h3>${esc(r.title)}</h3><p>${esc(r.type)} · ${esc(r.year)}</p><div class="stream">${Object.entries(r.links||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${ICONS[k][1]}" title="${ICONS[k][1]}"><i class="${ICONS[k][0]}"></i></a>`).join("")}</div></article>`).join("");
+if (SAMPLE) $("#relNote").textContent = "Sample releases — add your real titles, artwork and streaming links in the CONFIG section.";
+
+$("#socials").innerHTML = CONFIG.socials.map(s=>`<a class="soc" href="${esc(s.url)}" target="_blank" rel="noopener"><i class="${esc(s.icon)}"></i><span><b>${esc(s.name)}</b><small>${esc(s.handle)}</small></span></a>`).join("");
+$("#ficons").innerHTML = CONFIG.socials.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.name)}"><i class="${esc(s.icon)}"></i></a>`).join("");
+$("#lines").innerHTML = CONFIG.contact.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
+/* home: releases, hero watch link */
+$("#heroWatch").href = ytUrl;
+$("#homeRel").innerHTML = $("#rel").innerHTML;
+/* blog */
+const pfmt = d => { const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-NZ",{day:"numeric",month:"short",year:"numeric"}); };
+const zcard = p => `<a class="zcard" href="#blog/${esc(p.slug)}"><span class="zdate">${esc(pfmt(p.date))}</span><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="zmore">Read it &rarr;</span></a>`;
+let posts = [];
+const pesc = t => esc(t).replace(/\n/g,"<br>");
+const bodyHTML = txt => String(txt||"").replace(/\r/g,"").split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>
+  b.startsWith("## ") ? `<h2>${esc(b.slice(3))}</h2>` : b.startsWith("> ") ? `<blockquote>${pesc(b.replace(/^> ?/gm,""))}</blockquote>` : `<p>${pesc(b)}</p>`).join("");
+const renderPosts = list => {
+  posts = [...list].filter(p=>p.date&&p.title).sort((a,b)=>a.date<b.date?1:-1);
+  $("#homePosts").innerHTML = posts.slice(0,3).map(zcard).join("");
+  $("#homeBlog").hidden = !posts.length;            // home section only appears once there's a post
+  $("#blogList").innerHTML = posts.length ? posts.map(zcard).join("") : `<div class="zcard zempty"><span class="zdate">Coming soon</span><h3>First post coming soon</h3><p>Stories behind the songs, the gear, the gigs and the records that made us. Check back soon.</p></div>`;
+  if (location.hash.startsWith("#blog/")) openPost(location.hash.slice(6));
+};
+const openPost = slug => { const p=posts.find(x=>x.slug===slug);
+  if(!p){ $("#blogPost").hidden=true; $("#blogList").hidden=false; return; }
+  $("#blogPost").innerHTML = `<a class="zback" href="#blog">&larr; All posts</a><span class="zdate">${esc(pfmt(p.date))}</span><h1>${esc(p.title)}</h1><p class="zby">Posted by ${esc(p.by||"Channeled")}</p>${/^https?:\/\//.test(p.photo||"")?`<img src="${esc(p.photo)}" alt="">`:""}${bodyHTML(p.body)}<p class="zsign">— ${esc(p.by||"Channeled")}</p>`;
+  $("#blogPost").hidden=false; $("#blogList").hidden=true; document.title = p.title+" | Channeled"; };
+const slugify = t => String(t).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"-").slice(0,60);
+renderPosts(CONFIG.posts||[]);
+if (CONFIG.blogSheetCsv) {
+  fetch(CONFIG.blogSheetCsv,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{
+    const rows = parseCSV(t).filter(r=>r.some(c=>c.trim())); if (rows.length<2) return;
+    const head = rows[0].map(h=>h.trim().toLowerCase()); const col = k => head.findIndex(h=>h.startsWith(k));
+    const g = (r,i) => i<0 ? "" : String(r[i]||"").trim();
+    const iD=col("date"), iT=col("title"), iS=col("summary"), iB=col("post"), iP=col("photo"), iA=col("posted"), iV=col("show");
+    renderPosts(rows.slice(1).filter(r=>!/^n/i.test(g(r,iV))).map(r=>({date:toISO(g(r,iD)), title:g(r,iT), excerpt:g(r,iS), body:g(r,iB), photo:g(r,iP), by:g(r,iA)||"Channeled", slug:slugify(g(r,iT))})));
+  }).catch(()=>{});
+}
+$("#ytThumb").href = ytUrl;
+$("#ytImg").src = `https://i.ytimg.com/vi/${CONFIG.youtubeId}/maxresdefault.jpg`;
+$("#credits").innerHTML = CONFIG.credits.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+const tr=$("#trailer"); tr.src=CONFIG.trailer; tr.addEventListener("play",()=>{ if(soundOn) soundStop(); });
+$("#trailerYT").href = ytUrl;
+$("#yr").textContent = new Date().getFullYear();
+$("#seenrow").innerHTML = (CONFIG.seenAt||[]).map(x=>{
+  const inner = x.logo ? `<img src="${esc(x.logo)}" alt="${esc(x.name)} ${esc(x.note||"")}" loading="lazy">` : `<span class="badge">${esc(x.name)}${x.note?`<small>${esc(x.note)}</small>`:""}</span>`;
+  return /^https?:/.test(x.url||"") ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>` : `<span>${inner}</span>`; }).join("");
+if(!(CONFIG.seenAt||[]).length) $("#seen").remove();
+/* Spotify player for the featured playlist (only on the live site, not inside previews) */
+if (window.self===window.top && /^https?:/.test(location.protocol)) {
+  const f=document.createElement("iframe"); f.src="https://open.spotify.com/embed/playlist/3KdggaSbc4UaEpfgzHAlhf?utm_source=generator&theme=0";
+  f.loading="lazy"; f.title="We Are Channeled playlist on Spotify"; f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  f.addEventListener("load",()=>{}); $("#plist").appendChild(f);
+}
+
+
+/* ---------- gallery + lightbox ---------- */
+const homePhotos = [...CONFIG.live.map(x=>x[0]), ...CONFIG.gallery];
+$("#gal").innerHTML = homePhotos.map((g,i)=>`<button data-i="${i}" aria-label="Open photo ${i+1}"><img src="${esc(g)}" alt="Channeled on stage, photo ${i+1}" loading="lazy"></button>`).join("");
+let lbi = 0, lbList = homePhotos, lbCap = "Photo: Luke Andrew";
+const lbOpen = (list,i,cap) => { lbList=list; lbCap=cap; lbShow(i); };
+const lbShow = i => { lbi=(i+lbList.length)%lbList.length; $("#lbImg").src=lbList[lbi]; $("#lbCap").textContent=Array.isArray(lbCap)?lbCap[lbi]:lbCap; $("#lb").classList.toggle("single", lbList.length<2); $("#lb").classList.add("open"); };
+const lbClose = () => $("#lb").classList.remove("open");
+$("#gal").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) lbOpen(homePhotos,+b.dataset.i,"Photo: Luke Andrew"); });
+$("#stills").innerHTML = CONFIG.stills.map((g,i)=>`<button data-i="${i}" aria-label="Open still ${i+1}"><img src="${esc(g)}" alt="Scene from the Come Home music video, still ${i+1}" loading="lazy"></button>`).join("");
+$("#stills").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) lbOpen(CONFIG.stills,+b.dataset.i,"Still from the Come Home music video"); });
+$("#bts").innerHTML = CONFIG.bts.map(([g,c],i)=>`<button data-i="${i}" aria-label="Open: ${esc(c)}"><img src="${esc(g)}" alt="${esc(c)}" loading="lazy"></button>`).join("");
+$("#bts").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) lbOpen(CONFIG.bts.map(x=>x[0]),+b.dataset.i,CONFIG.bts.map(x=>"Behind the scenes: "+x[1]+" · Photo: Luke Andrew")); });
+$("#live").innerHTML = CONFIG.live.map(([g,c],i)=>`<button data-i="${i}" aria-label="Open: ${esc(c)}"><img src="${esc(g)}" alt="${esc(c)}" loading="lazy"></button>`).join("");
+$("#live").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) lbOpen(CONFIG.live.map(x=>x[0]),+b.dataset.i,CONFIG.live.map(x=>x[1]+" · Photo: Luke Andrew")); });
+$("#lprev").addEventListener("click", ()=>$("#live").scrollBy({left:-$("#live").clientWidth*.7, behavior:"smooth"}));
+$("#lnext").addEventListener("click", ()=>$("#live").scrollBy({left: $("#live").clientWidth*.7, behavior:"smooth"}));
+$("#bprev").addEventListener("click", ()=>$("#bts").scrollBy({left:-$("#bts").clientWidth*.7, behavior:"smooth"}));
+$("#bnext").addEventListener("click", ()=>$("#bts").scrollBy({left: $("#bts").clientWidth*.7, behavior:"smooth"}));
+$("#sprev").addEventListener("click", ()=>$("#stills").scrollBy({left:-$("#stills").clientWidth*.7, behavior:"smooth"}));
+$("#snext").addEventListener("click", ()=>$("#stills").scrollBy({left: $("#stills").clientWidth*.7, behavior:"smooth"}));
+$("#lbX").addEventListener("click", lbClose);
+$("#lbP").addEventListener("click", ()=>lbShow(lbi-1));
+$("#lbN").addEventListener("click", ()=>lbShow(lbi+1));
+$("#lb").addEventListener("click", e=>{ if(e.target.id==="lb") lbClose(); });
+addEventListener("keydown", e=>{ if(!$("#lb").classList.contains("open")) return; if(e.key==="Escape") lbClose(); if(e.key==="ArrowRight") lbShow(lbi+1); if(e.key==="ArrowLeft") lbShow(lbi-1); });
+$("#gprev").addEventListener("click", ()=>$("#gal").scrollBy({left:-$("#gal").clientWidth*.7, behavior:"smooth"}));
+$("#gnext").addEventListener("click", ()=>$("#gal").scrollBy({left: $("#gal").clientWidth*.7, behavior:"smooth"}));
+
+/* ---------- routing (Home / Music / Tour / Find us) ---------- */
+const views = ["home","music","tour","blog","store","find-us"];
+const route = () => {
+  const h = location.hash.slice(1);
+  if (h.startsWith("blog/")) { show("blog"); openPost(h.slice(5)); window.scrollTo(0,0); return; }
+  if (h==="blog") openPost("");
+  document.title = "Channeled";
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : (location.hash ? null : "home");
+  if (!v) { const t=document.getElementById(location.hash.slice(1)); if (t){ show("home"); t.scrollIntoView(); } return; }
+  show(v); window.scrollTo(0,0);
+};
+const show = v => {
+  document.querySelectorAll("[data-view]").forEach(m=>m.classList.toggle("show-view", m.dataset.view===v));
+  document.querySelectorAll("[data-link]").forEach(a=>a.classList.toggle("on", a.dataset.link===v));
+  document.body.classList.toggle("home", v==="home");
+  $("#links").classList.remove("open"); $("#menu").setAttribute("aria-expanded","false");
+  onScroll(); reveal();
+};
+$("#menu").addEventListener("click", ()=>{ const o=$("#links").classList.toggle("open"); $("#menu").setAttribute("aria-expanded", String(o)); });
+$("#prev").addEventListener("click", ()=>$("#rail").scrollBy({left:-$("#rail").clientWidth*.6, behavior:"smooth"}));
+$("#next").addEventListener("click", ()=>$("#rail").scrollBy({left: $("#rail").clientWidth*.6, behavior:"smooth"}));
+$("#rail").addEventListener("keydown", e=>{ if(e.key==="ArrowRight") $("#next").click(); if(e.key==="ArrowLeft") $("#prev").click(); });
+
+/* ---------- video: self-hosted mp4 first, YouTube as backup ---------- */
+const vid = $("#vid"), hv = $("#hv");
+/* VHS on-screen counter: counts up while the tape is "playing" */
+let osdT=0, osdLast=performance.now();
+setInterval(()=>{ const n=performance.now(); if(!hv.paused) osdT+=(n-osdLast)/1000; osdLast=n;
+  const t=Math.floor(osdT), h=Math.floor(t/3600), m=String(Math.floor(t/60)%60).padStart(2,"0"), sec=String(t%60).padStart(2,"0");
+  $("#osdCt").textContent=`SP ${h}:${m}:${sec}`; }, 250);
+let yt = null, videoOn = false, usingMp4 = false;
+const loadYouTube = () => {
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player("yt", { videoId: CONFIG.youtubeId,
+      playerVars:{autoplay:1, mute:1, controls:0, loop:1, playlist:CONFIG.youtubeId, playsinline:1, rel:0, modestbranding:1, disablekb:1, iv_load_policy:3},
+      events:{ onReady:e=>{ e.target.mute(); e.target.playVideo(); },
+               onStateChange:e=>{ if (e.data===1){ vid.classList.add("on"); videoOn=true; } } } });
+  };
+  const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; document.body.appendChild(s);
+};
+hv.addEventListener("playing", ()=>{ vid.classList.add("on"); videoOn=true; usingMp4=true; });
+hv.addEventListener("error", loadYouTube, {once:true});
+hv.src = matchMedia("(max-aspect-ratio: 4/5)").matches ? CONFIG.heroPhone : CONFIG.heroMp4; hv.play().catch(()=>{});
+
+/* ---------- sound: mp3 track, or unmute the video if no mp3 yet ---------- */
+const audio = new Audio(); audio.src = CONFIG.track; audio.loop = true; audio.preload = "auto";
+let soundOn = false, soundSrc = null;
+const setUI = () => {
+  $("#player").classList.toggle("playing", soundOn);
+  $("#play").innerHTML = soundOn ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+  $("#play").setAttribute("aria-label", soundOn?"Pause music":"Play music");
+  $("#pstate").textContent = soundOn ? "Playing · " + CONFIG.trackTitle : CONFIG.trackTitle;
+  $("#heroSound").innerHTML = soundOn ? '<i class="fa-solid fa-pause"></i> Pause' : '<i class="fa-solid fa-play"></i> Play “Come Home”';
+};
+const soundStart = async () => {
+  try { await audio.play(); soundSrc="mp3"; soundOn=true; }
+  catch { if (yt && yt.unMute && !usingMp4){ yt.unMute(); yt.playVideo(); soundSrc="yt"; soundOn=true; }
+          else if (usingMp4){ hv.muted=false; soundSrc="mp4"; soundOn=true; }
+          else toast("Add your song as media/channeled.mp3 to play music here."); }
+  setUI();
+};
+const soundStop = () => { audio.pause(); if (yt && yt.mute) yt.mute(); hv.muted=true; soundOn=false; setUI(); };
+const toggle = () => soundOn ? soundStop() : soundStart();
+$("#play").addEventListener("click", toggle);
+$("#heroSound").addEventListener("click", toggle);
+
+/* ---------- scroll: fade the hero, pause or keep playing ---------- */
+const nav=$("#nav"), inner=$("#heroInner"), shade=$("#shade");
+let pausedByScroll = false;
+const onScroll = () => {
+  const y = scrollY, h = innerHeight, home = document.body.classList.contains("home");
+  nav.classList.toggle("solid", !home || y > 40);
+  if (!home) return;
+  const k = Math.min(y/(h*.8),1);
+  inner.style.opacity = 1-k; inner.style.transform = `translateY(${y*.35}px) scale(${1-k*.08})`;
+  const away = y > h*1.1 && !$("#keep").checked;
+  if (away && !pausedByScroll){ pausedByScroll=true; hv.pause(); if(yt&&yt.pauseVideo) yt.pauseVideo(); if(soundOn&&soundSrc==="mp3") audio.pause(); }
+  if (!away && pausedByScroll){ pausedByScroll=false; if(usingMp4) hv.play().catch(()=>{}); if(yt&&yt.playVideo) yt.playVideo(); if(soundOn&&soundSrc==="mp3") audio.play().catch(()=>{}); }
+};
+addEventListener("scroll", onScroll, {passive:true});
+$("#keep").addEventListener("change", onScroll);
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target);} }), {threshold:.15});
+const reveal = () => document.querySelectorAll(".show-view .rv:not(.seen)").forEach(el=>io.observe(el));
+
+/* ---------- forms ---------- */
+const send = async (form, okEl, msg) => {
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!CONFIG.formEndpoint){ okEl.textContent = msg + " (Demo: connect a form service in CONFIG to receive these.)"; form.reset(); return; }
+    try { const r = await fetch(CONFIG.formEndpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}});
+          okEl.textContent = r.ok ? msg : "Something went wrong — please try again."; if(r.ok) form.reset(); }
+    catch { okEl.textContent = "Couldn't send right now — please email us instead."; }
+  });
+};
+send($("#news"), $("#newsOk"), "You're on the list. See you at the front.");
+send($("#contact"), $("#contactOk"), "Thanks! Your message is on its way to the band.");
+
+addEventListener("hashchange", route);
+route();
+setTimeout(()=>$("#hero").classList.add("in"), 1300);   // logo arrives just after the page opens
+}
+</script>
+</body>
+</html>
