@@ -86,7 +86,7 @@ body:not(.home) .stage{display:none}
 @keyframes pulse{50%{filter:drop-shadow(0 0 70px rgb(233 47 45 / .85)) drop-shadow(0 0 140px rgb(157 43 255 / .35))}}
 .hero .cue{opacity:0;transition:opacity 1s 3s}.in .cue{opacity:1}
 /* first screen after the video */
-.launch{position:relative;z-index:1;text-align:center;padding:clamp(90px,14vw,170px) max(5vw,18px);background:linear-gradient(180deg,transparent,rgb(15 13 18 / .92) 30%,var(--bg))}
+.launch{position:relative;z-index:1;text-align:center;padding:clamp(48px,7vw,90px) max(5vw,18px);background:linear-gradient(180deg,transparent,rgb(15 13 18 / .92) 30%,var(--bg))}
 .launch .kicker{display:block;margin-bottom:10px}
 .launch h2{font-size:clamp(56px,11vw,150px);line-height:.92;margin:0 0 18px;letter-spacing:-.02em}
 .launch .lede{max-width:640px;margin:0 auto 34px;font-size:clamp(18px,2vw,22px);color:#ddd6e2}
@@ -141,7 +141,7 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* meet */
-.meet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
+.meet{max-width:860px}.meet .bio p{max-width:none}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:32px}
 .facts div{background:var(--bg);padding:18px 20px}
 .facts small{display:block;color:var(--mute);font-size:13px}
@@ -408,9 +408,6 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
  </header>
 
  <section class="launch" id="start">
-  <span class="kicker rv">New single + music video · out now</span>
-  <h2 class="rv">Come Home</h2>
-  <p class="lede rv">Wherever you’ve been, the door’s open. Rock, a wrestling ring and a crowd on its feet, filmed in Papakura.</p>
   <div class="cta rv">
    <a class="btn hot" id="heroWatch" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Watch the video</a>
    <button class="btn" id="heroSound"><i class="fa-solid fa-play"></i> Play “Come Home”</button>
@@ -421,11 +418,6 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 
  <section class="band" id="meet">
   <div class="wrap meet">
-   <div class="rv">
-    <span class="kicker">Meet Channeled</span>
-    <h2>A new line-up. A new sound.</h2>
-    <div class="facts" id="facts"></div>
-   </div>
    <div class="bio rv" id="bio"></div>
   </div>
   <figure class="wrap groupshot rv"><img src="media/band-2.jpg" alt="Channeled — the four members on stage under purple light" loading="lazy"><figcaption>Photo: Luke Andrew</figcaption></figure>
@@ -433,10 +425,6 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 
  <section class="band alt" id="band">
   <div class="wrap">
-   <div class="head rv">
-    <div><span class="kicker">The band</span><h2>Say hello</h2></div>
-    <div class="arrows"><button id="prev" aria-label="Previous member"><i class="fa-solid fa-arrow-left"></i></button><button id="next" aria-label="Next member"><i class="fa-solid fa-arrow-right"></i></button></div>
-   </div>
    <div class="rail" id="rail" tabindex="0" aria-label="Band members"></div>
   </div>
  </section>
@@ -728,7 +716,7 @@ const ytUrl = "https://youtu.be/" + CONFIG.youtubeId;
 const toast = (t) => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),3200); };
 
 /* ---------- render content ---------- */
-$("#facts").innerHTML = CONFIG.facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
+if ($("#facts")) $("#facts").innerHTML = CONFIG.facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
 $("#bio").innerHTML = CONFIG.bio.map(p=>`<p>${esc(p)}</p>`).join("") + (SAMPLE?`<p class="note">Sample bio — replace it with your own words in the CONFIG section.</p>`:"");
 
 const silhouette = `<svg viewBox="0 0 200 220"><circle cx="100" cy="70" r="44" fill="#fff"/><path d="M14 220c4-58 40-92 86-92s82 34 86 92z" fill="#fff"/></svg>`;
@@ -909,9 +897,6 @@ const show = v => {
   onScroll(); reveal();
 };
 $("#menu").addEventListener("click", ()=>{ const o=$("#links").classList.toggle("open"); $("#menu").setAttribute("aria-expanded", String(o)); });
-$("#prev").addEventListener("click", ()=>$("#rail").scrollBy({left:-$("#rail").clientWidth*.6, behavior:"smooth"}));
-$("#next").addEventListener("click", ()=>$("#rail").scrollBy({left: $("#rail").clientWidth*.6, behavior:"smooth"}));
-$("#rail").addEventListener("keydown", e=>{ if(e.key==="ArrowRight") $("#next").click(); if(e.key==="ArrowLeft") $("#prev").click(); });
 
 /* ---------- video: self-hosted mp4 first, YouTube as backup ---------- */
 const vid = $("#vid"), hv = $("#hv");
