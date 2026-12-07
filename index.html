@@ -706,7 +706,8 @@ const CONFIG = {
   // TOUR DATES FROM GOOGLE SHEETS: paste your sheet's "Publish to web" CSV link here.
   // When set, the sheet replaces the "shows" list above (the list above is the backup if the sheet can't load).
   showsSheetCsv: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Tour%20dates",
-  formEndpoint: "https://formsubmit.co/ajax/quietlyloudstudios@gmail.com"   // FormSubmit emails every form to this address. After activating, swap the email for the private code FormSubmit sends.
+  formEndpoint: "https://api.web3forms.com/submit",
+  formKey: "c3d05f68-88f7-4e8a-85cd-67459aa158dd"   // Web3Forms access key (public by design): forms are emailed to the address set up at web3forms.com
 };
 const SAMPLE = false; // set to true to show "sample" notes
 
@@ -965,15 +966,16 @@ const send = async (form, okEl, msg, subject) => {
     const live = /^https?:$/.test(location.protocol) && !/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname);
     if (!live){ okEl.textContent = msg + " (Preview only: this sends for real on the live site.)"; form.reset(); return; }
     const fd = new FormData(form); fd.delete("bot-field"); fd.delete("form-name");
-    fd.set("_subject", "[FORM] " + subject(fd)); fd.set("_template", "table"); fd.set("_captcha", "false");
-    if (fd.get("email")) fd.set("_replyto", fd.get("email"));
+    fd.set("access_key", CONFIG.formKey); fd.set("subject", "[FORM] " + subject(fd)); fd.set("from_name", "Channeled website");
+    if (fd.get("email")) fd.set("replyto", fd.get("email"));
+    const done = msg2 => { okEl.textContent = msg2; };
     try { const r = await fetch(CONFIG.formEndpoint,{method:"POST",body:fd,headers:{Accept:"application/json"}});
           const j = await r.json().catch(()=>({}));
-          const ok = r.ok && String(j.success) !== "false";
-          okEl.textContent = ok ? msg : "Something went wrong. Please DM us on Instagram @channelednz."; if(ok) form.reset(); }
+          const ok = r.ok && j.success !== false;
+          done(ok ? msg : "Something went wrong. Please DM us on Instagram @channelednz."); if(ok) form.reset(); }
     catch {   // background send blocked (ad blocker, network): fall back to a normal form post, which browsers always allow
-      const f = document.createElement("form"); f.method = "POST"; f.action = CONFIG.formEndpoint.replace("/ajax/","/"); f.style.display = "none";
-      fd.set("_next", location.origin + location.pathname + (form.id==="news" ? "#subscribed" : "#thanks"));
+      const f = document.createElement("form"); f.method = "POST"; f.action = CONFIG.formEndpoint; f.style.display = "none";
+      fd.set("redirect", location.origin + location.pathname + (form.id==="news" ? "#subscribed" : "#thanks"));
       for (const [k,v] of fd.entries()){ const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
       document.body.appendChild(f); f.submit(); }
   });
