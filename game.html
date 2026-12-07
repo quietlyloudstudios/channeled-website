@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dialed In | Channeled</title>
-<meta name="description" content="Dialed In: the Channeled music game. Name the best-known bands and artists before the clock runs out.">
+<meta name="description" content="Dialed In: the Channeled music game. Spin the dial and name 5 bands or artists before the clock runs out.">
 <meta property="og:title" content="Dialed In | Channeled">
-<meta property="og:description" content="How many of the top 100 bands can you name? Play Dialed In, the Channeled music game.">
+<meta property="og:description" content="Spin the dial and name the bands. Play Dialed In, the Channeled music game.">
 <meta property="og:image" content="https://www.channelednz.com/media/share.jpg?v=2">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png">
@@ -115,6 +115,7 @@ button{font:inherit;color:inherit}
 .panel ul.rules{padding-left:20px;color:var(--mute)}.panel ul.rules li{margin:6px 0}.panel ul.rules b{color:var(--ink)}
 .panel .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .panel label{display:block;font-weight:600;margin-top:14px}
+.startrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.startrow input.name{margin-top:0;flex:1 1 200px}.startrow .btn{min-height:48px}
 .namemsg{color:#ff8a87;font-weight:600;margin-top:8px;min-height:1em}
 .panel input.name{display:block;margin-top:8px;width:100%;max-width:340px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;font:600 16px Inter}
 table.sc{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
@@ -167,7 +168,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 </header>
 
 <div class="wrap">
- <div class="title"><h1>Dialed <span>In</span></h1><p>How many of the best-known bands and artists can you name before the clock runs out?</p></div>
+ <div class="title"><h1>Dialed <span>In</span></h1><p>Spin the dial. Name 5 bands or artists before the clock runs out.</p></div>
 
  <main class="stage">
   <section class="dialcol" id="dialcol" aria-label="The dial">
@@ -215,7 +216,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
   </section>
  </main>
 
- <section class="board" aria-label="Leaderboard">
+ <section class="board" id="boardsec" aria-label="Leaderboard" hidden>
   <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Leaderboard</h2></div>
   <p class="note" id="boardNote">Clear all five levels and the Channeled song round to get on the board.</p>
   <ol id="board"></ol>
@@ -237,20 +238,21 @@ const CONFIG = {
   secretUrl: "https://www.youtube.com/watch?v=9HCQ6FGBvCw",
   spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"
 };
-// Each level gets harder: less time, higher targets, harder letters, stricter rules, and wrong answers start costing time.
+// Get 5 answers in 30 seconds to clear a level. Each level has harder letters.
+const NEED = 5;
 const LEVELS = [
-  {secs:75, target:300, letters:"SBMTCPDRGL",      rule:"",      pen:0, top:100},
-  {secs:70, target:450, letters:"SBMTCPDRGLKFAH",  rule:"min4",  pen:0, top:100},
-  {secs:65, target:500, letters:"AEHKNWJFOVI",    rule:"min4",  pen:3, top:100},
-  {secs:60, target:550, letters:"SBMTCPDRGLFH",    rule:"multi", pen:3, top:100},
-  {secs:50, target:350, letters:"QXZYU",      rule:"",      pen:5, top:100}
+  {secs:30, letters:"SBMTCPDRGL"},
+  {secs:30, letters:"SBMTCPDRGLKFAH"},
+  {secs:30, letters:"AEHKNWJFOIL"},
+  {secs:30, letters:"SBMTCPDRGLFHAEKNWJ"},
+  {secs:30, letters:"ZYUVOQ"}
 ];
-const SONG_ROUND = {secs:45, pts:300};
+const SONG_ROUND = {secs:30, pts:300};
 // Every Channeled song (from Spotify). Brackets and "Extended" are ignored when matching.
 const SONGS = ["Come Home","Prophets and Media","Bring It Back","Deeper","Just Say It!","Slow But Steady","Open Up","Your Way","No More","When We're Gone","After We're Gone","The Storm","Savage Dream","Angel","The End","Channeled","Remember","If I Had A DeLorean","The Taste Of Blood","After","Beyond The Realm Of Being","Maverick","Again","Good Love","Interpretation","In The Interest Of The Quantum Realm","Perception","Way Beyond The Realm Of Being","I Heard Her Sing","I Can't Quite Put My Finger On It","On The Flipside","A Conversation With You","When You Just Can't Turn The Volume Down","The Gap Between Thoughts","Is That Glass?","Isolation","Where Did It All Go Wrong?","In Some Other Universe","Just A Minute, Please","Inside The Light","Yeah, I Figured","Stuck In Reverse","Out Into The Wild","It's Possible","Build It Up","My Song For You","Focused","The Explorer","Young Adult","Jayrilla"];
 if (/[?&]test=1\b/.test(location.search)) { LEVELS.forEach(l=>l.secs=8); SONG_ROUND.secs=8; }   // quick test mode: short clocks only
 const PTS_PER_LETTER = 10, BONUS_MULT = 1.5, JACKPOT = 250;
-const FLASH_EVERY = 5, FLASH_SECS = 5, FLASH_N = 10, FREEZE = {run:3, len:9, secs:10};
+const FLASH_EVERY = 3, FLASH_SECS = 6, FLASH_N = 10, FREEZE = {run:2, len:8, secs:10}, TIME_BONUS = 10, KIWI = 50, US = 200;
 /* ========================================================== */
 
 const $ = id => document.getElementById(id);
@@ -264,7 +266,7 @@ const words = s => String(s).replace(/^\s*the\s+/i,"").trim().split(/\s+/).filte
 /* ---------- data ---------- */
 const D = window.DIALED || {acts:"",terms:"",genres:[]};
 const GENRES = D.genres || [];
-const ACTS = D.acts.split("\n").filter(Boolean).map((line,i)=>{ const [name,y,g,al]=line.split("|"); const key=norm(name); return {name,key,y:+y||0,g:parseInt(g||"0",36),rank:i,first:key[0],multi:words(name).length>=2,al:(al||"").split(";").filter(Boolean)}; }).filter(a=>a.key);
+const ACTS = D.acts.split("\n").filter(Boolean).map((line,i)=>{ const [name,y,g,al,k]=line.split("|"); const key=norm(name); return {name,key,y:+y||0,g:parseInt(g||"0",36),rank:i,first:key[0],multi:words(name).length>=2,al:(al||"").split(";").filter(Boolean),kiwi:k==="k"}; }).filter(a=>a.key);
 const BYKEY = new Map(); ACTS.forEach(a=>{ if(!BYKEY.has(a.key)) BYKEY.set(a.key,a); });
 ACTS.forEach(a=>a.al.forEach(x=>{ const k=norm(x); if(k&&!BYKEY.has(k)) BYKEY.set(k,a); }));   // other names (RHCP, 2Pac, Miley...)
 const TERMS = new Map(); (D.terms||"").split("\n").filter(Boolean).forEach(t=>TERMS.set(norm(t),t));
@@ -317,7 +319,7 @@ const ptsFor = a => a.key.length*PTS_PER_LETTER;
 function pickRound(){
   const lv=L(); let best=null;
   for(const letter of shuffle(lv.letters.split("")).filter(l=>!st.used.has(l))){
-    const pool = ACTS.filter(a=>a.first===letter.toLowerCase() && fitsRule(a,lv.rule)).slice(0, lv.top);
+    const pool = ACTS.filter(a=>a.first===letter.toLowerCase());
     if(pool.length>=20){ best={letter,pool}; break; }
     if(!best || pool.length>best.pool.length) best={letter,pool};
   }
@@ -344,10 +346,11 @@ function renderTray(){ $("pu").innerHTML = st.items.length ? st.items.map((it,i)
 function hud(){
   $("level").textContent = st.songMode ? "Bonus" : st.level+" / "+LEVELS.length; $("score").textContent = st.score;
   if(st.songMode){ $("foundN").textContent = st.songsFound.length; return; }
-  $("foundN").textContent = st.found.filter(f=>!f.term).length + " / " + st.answers.length;
-  const tg=L()?L().target:0; $("pts").innerHTML = st.lscore>=tg ? "<b>Target reached!</b> Keep going for a bigger score" : `<b>${st.lscore}</b> of ${tg} points to clear the level`;
-  $("cnt").textContent = `${st.found.filter(f=>!f.term).length} of the top ${st.answers.length} found`;
-  $("fill").style.width = Math.min(100,100*st.lscore/(tg||1))+"%"; $("meter").classList.toggle("done", st.lscore>=tg);
+  const n=st.found.filter(f=>!f.term).length;
+  $("foundN").textContent = Math.min(n,NEED) + " / " + NEED;
+  $("pts").innerHTML = n>=NEED ? "<b>Level cleared!</b>" : `<b>${n}</b> of ${NEED} answers to clear the level`;
+  $("cnt").textContent = `${st.lscore} points this level`;
+  $("fill").style.width = Math.min(100,100*n/NEED)+"%"; $("meter").classList.toggle("done", n>=NEED);
   $("stk").textContent = `Streak ${st.streak}` + (st.streak ? ` · next Flash at ${(Math.floor(st.streak/FLASH_EVERY)+1)*FLASH_EVERY}` : "");
   $("found").innerHTML = st.found.slice().reverse().map(f=>`<li class="chip ${f.jack?"j":f.bonus?"b":f.term?"t":""}">${esc(f.name)} <small>+${f.pts}</small></li>`).join("");
 }
@@ -382,8 +385,9 @@ async function loadBoard(me){
 }
 async function proof(n,s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n+"|"+s+"|"+CONFIG.boardKey)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return ""; } }
 async function saveScore(){
-  if(!st.finished || !st.cleared || st.cleared.length!==LEVELS.length) return loadBoard();
+  if(!st.finished || !st.cleared || st.cleared.length!==LEVELS.length) return;
   const me={n:cleanName(st.name)||"Player", s:st.score, t:Date.now()};
+  $("boardsec").hidden=false; setTimeout(()=>$("boardsec").scrollIntoView({behavior:"smooth",block:"start"}),2500);
   const rows=localBoard(); rows.push(me); rows.sort((a,b)=>b.s-a.s); try{ localStorage.setItem("dialedin-board",JSON.stringify(rows.slice(0,50))); }catch(e){}
   if(CONFIG.boardUrl){ try{ await fetch(CONFIG.boardUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({n:me.n,s:me.s,l:st.cleared.length,p:await proof(me.n,me.s)})}); }catch(e){} setTimeout(()=>loadBoard(me),1500); }
   else loadBoard(me);
@@ -434,61 +438,62 @@ function submit(){
   if(!a || !st.aset.has(a.key)) { const f=fuzzy(key, st.answers); if(f) a=f; }
   if(a && st.aset.has(a.key)){
     if(st.fset.has(a.key)) return say(`Already got ${a.name}`,"info");
-    let pts=ptsFor(a), isB=fitsBonus(a,st.bonus), isJ=st.jack&&a.key===st.jack.key;
+    let pts=ptsFor(a), isB=fitsBonus(a,st.bonus), isJ=st.jack&&a.key===st.jack.key, isUs=a.key==="channeled";
     if(isB) pts=Math.round(pts*BONUS_MULT); if(isJ){ pts+=JACKPOT; st.jackGot=true; }
+    if(a.kiwi) pts+=KIWI; if(isUs) pts+=US;
     st.fset.add(a.key); st.found.push({name:a.name,pts,bonus:isB,jack:isJ}); st.score+=pts; st.lscore+=pts;
     onRight(a.key.length);
-    say(`${a.name} +${pts}`+(isJ?" JACKPOT!":isB?" (bonus!)":""),"ok");
-    if(isJ){ banner("Jackpot!",a.name+" +"+JACKPOT); chime(); } else ding();
+    say(`${a.name} +${pts}`+(isUs?" That's us!":isJ?" JACKPOT!":isB&&a.kiwi?" (bonus + Kiwi!)":isB?" (bonus!)":a.kiwi?" (Kiwi!)":""),"ok");
+    if(isUs){ banner("That's us!","Channeled +"+US); chime(); } else if(isJ){ banner("Jackpot!",a.name+" +"+JACKPOT); chime(); } else ding();
     renderTags(); hud(); return;
   }
-  // a music term starting with the letter: extra points, doesn't count toward the top 100
+  // a music term starting with the letter: extra points, but doesn't count toward the 5 answers
   if(TERMS.has(key) && key[0]===want){
     if(st.fset.has("term:"+key)) return say("Already used that term","info");
     const t=TERMS.get(key), pts=key.length*5; st.fset.add("term:"+key); st.found.push({name:t,pts,term:true}); st.score+=pts; st.lscore+=pts; onRight(0);
     say(`${t}: music term +${pts}`,"ok"); ding(); hud(); return;
   }
   if(key[0]!==want) return wrong(`It has to start with ${st.letter}`, true);
-  if(a && !fitsRule(a,lv.rule)) return wrong(lv.rule==="multi"?`${a.name} is one word. This level needs two words or more`:`${a.name} is too short for this level`, true);
-  if(a) return wrong(`${a.name} is real, but not in the top ${st.answers.length}`, false);
-  wrong(`${raw} isn't in the top ${st.answers.length}`, true);
+  wrong(`We don't know ${raw}. Check the spelling or try another`, false);
 }
 function onRight(len){
   st.streak++; const got=[];
   if(st.streak%FLASH_EVERY===0) got.push({t:"flash"});
   st.longRun = len>=FREEZE.len ? st.longRun+1 : 0; if(st.longRun>=FREEZE.run){ got.push({t:"freeze",s:FREEZE.secs}); st.longRun=0; }
   if(got.length){ st.items.push(...got); renderTray(); banner("On fire!", got.map(g=>g.t==="flash"?"Flash earned":"Freeze earned").join(" + ")); chime(); }
-  if(st.found.filter(f=>!f.term).length===st.answers.length) endRound();
+  if(st.state==="playing" && st.found.filter(f=>!f.term).length>=NEED){ st.state="clearing"; $("inp").disabled=true; setTimeout(endRound,700); }
 }
 
 /* ---------- rounds ---------- */
 function startLevel(){
-  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; hideFlash(); pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0; st.streak=0; st.longRun=0;
+  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; hideFlash(); pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0; st.longRun=0;
   const lv=L(); $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=false; $("pu").hidden=false;
   $("kick").textContent=`Level ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; $("tags").innerHTML=""; say("");
   $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; renderTray(); hud(); audio();
   spinTo(st.letter, ()=>{
-    $("ask").innerHTML=`Name the top ${st.answers.length} starting with <span class="L">${st.letter}</span>`;
-    $("rule").textContent = "Bands and solo artists" + (lv.rule==="min4"?", 4 letters or more":lv.rule==="multi"?", two words or more (like Pink Floyd)":"") + ". Music terms score extra." + (lv.pen?` Wrong answers cost ${lv.pen} seconds.`:"");
+    $("ask").innerHTML=`Name ${NEED} bands or artists starting with <span class="L">${st.letter}</span>`;
+    $("rule").textContent = "Any band or solo artist counts. Kiwi acts score extra, longer names score more, and the faster you clear it, the bigger your time bonus.";
     renderTags(); st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").focus(); startClock(lv.secs);
     if(innerWidth<900) $("dialcol").scrollIntoView({block:"start",behavior:"smooth"});
   });
 }
 function endRound(){
-  stopClock(); st.state="result"; const lv=L(), passed=st.lscore>=lv.target, n=st.found.filter(f=>!f.term).length;
+  const left=Math.max(0,Math.ceil((st.end-performance.now())/1000)), n=st.found.filter(f=>!f.term).length, passed=n>=NEED;
+  const tb = passed ? left*TIME_BONUS : 0; st.score+=tb; st.lscore+=tb;
+  stopClock(); st.state="result"; const lv=L();
   const best=st.found.slice().sort((a,b)=>b.pts-a.pts)[0];
   if(passed){ st.cleared=(st.cleared||[]).filter(x=>x!==st.level).concat(st.level); banner(st.level===LEVELS.length?"Dialed in!":"Level cleared","+"+st.lscore+" points"); chime(); } else { banner("Time!","Not quite"); buzz(); }
   const last=st.level===LEVELS.length;
   $("panel").hidden=false; $("play").hidden=true;
   $("panel").innerHTML = `<h2>${passed?(last?"All five levels cleared!":`Level ${st.level} cleared`):"Not quite"}</h2>
-   <p>${passed?(last?"One round left: how well do you know Channeled?":"Nice work. The next level is tougher."):`You needed ${lv.target} points and got ${st.lscore}.`}</p>
-   <table class="sc"><tr><td>Letter</td><td>${st.letter}</td></tr><tr><td>Found</td><td>${n} of the top ${st.answers.length}</td></tr><tr><td>Points this level</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
+   <p>${passed?(last?"One round left: how well do you know Channeled?":"Nice work. The next level is tougher."):`You needed ${NEED} answers and got ${n}.`}</p>
+   <table class="sc"><tr><td>Letter</td><td>${st.letter}</td></tr><tr><td>Answers</td><td>${n}</td></tr>${passed?`<tr><td>Time bonus</td><td>${left}s left = +${tb}</td></tr>`:""}<tr><td>Points this level</td><td>${st.lscore}</td></tr><tr><td>Best answer</td><td>${best?esc(best.name)+" (+"+best.pts+")":"None"}</td></tr><tr><td>Total score</td><td>${st.score}</td></tr></table>
    ${passed?`<p style="margin-top:14px">${last?`Bonus round: name as many Channeled songs as you can in ${SONG_ROUND.secs} seconds. ${SONG_ROUND.pts} points each.`:nextInfo(st.level+1)}</p>`:`<p style="margin-top:14px">Only players who clear all five levels and the Channeled round make the leaderboard.</p>`}
    <div class="actions">${passed?`<button class="btn hot" id="next">${last?"Start the Channeled round":"Next level"}</button>`:`<button class="btn hot" id="next">Play again</button>`}</div>`;
   $("next").onclick = () => { if(!passed) return resetGame(true); if(last) return startSongs(); st.level++; startLevel(); };
   $("next").focus();
 }
-function nextInfo(l){ const lv=LEVELS[l-1]; return `Next: ${lv.secs} seconds, ${lv.target} points to clear${lv.rule==="min4"?", 4+ letter names only":lv.rule==="multi"?", two-word names only":""}${lv.pen?`, wrong answers cost ${lv.pen}s`:""}${l===LEVELS.length?", and the hardest letters on the dial":""}.`; }
+function nextInfo(l){ const lv=LEVELS[l-1]; return `Next: ${NEED} answers in ${lv.secs} seconds${l===LEVELS.length?", with the hardest letters on the dial":""}.`; }
 
 /* ---------- Channeled song round ---------- */
 function startSongs(){
@@ -516,29 +521,31 @@ function endSongs(){
 /* ---------- start / rules / reset ---------- */
 function rulesHTML(){
   return `<ul class="rules">
-   <li>The dial spins and lands on a letter. Name as many of the <b>top 100 best-known bands and solo artists</b> starting with that letter as you can.</li>
+   <li>The dial spins and lands on a letter. Name <b>${NEED} bands or solo artists</b> starting with that letter before the clock runs out. Any band or artist counts.</li>
    <li><b>Longer names score more:</b> ${PTS_PER_LETTER} points per letter. "The" at the start doesn't count, and small typos are forgiven.</li>
    <li><b>Bonus:</b> answers that fit the round's genre or decade score 50% extra.</li>
+   <li><b>Kiwi bonus:</b> New Zealand bands and artists score an extra ${KIWI} points. Thousands of Kiwi acts count, from Split Enz to Six60.</li>
    <li><b>Jackpot:</b> one act is hidden each round. Name it for +${JACKPOT}.</li>
    <li><b>Music terms</b> (riff, tempo, crescendo…) starting with the letter score extra points too.</li>
    <li><b>Flash</b>: ${FLASH_EVERY} right in a row shows ${FLASH_N} answers for ${FLASH_SECS} seconds and reveals a jackpot letter. <b>Freeze</b>: ${FREEZE.run} names of ${FREEZE.len}+ letters in a row stops the clock for ${FREEZE.secs} seconds. Tap them when you need them.</li>
-   <li>Reach the target score before time runs out to move up. Miss it and the game is over.</li>
+   <li><b>Time bonus:</b> clear a level fast and every second left is worth ${TIME_BONUS} points. Wrong answers don't cost you anything, so just keep guessing.</li>
    <li>Clear all five levels, then name as many <b>Channeled</b> songs as you can to finish and get on the leaderboard.</li></ul>
-   <div class="levels">${LEVELS.map((l,i)=>`<div><b>Level ${i+1}</b><span>${l.secs}s · ${l.target} pts${l.rule==="min4"?" · 4+ letters":l.rule==="multi"?" · two words+":""}${l.pen?` · wrong −${l.pen}s`:""}${i===LEVELS.length-1?" · hardest letters":""}</span></div>`).join("")}<div><b>Bonus</b><span>Channeled songs · ${SONG_ROUND.secs}s</span></div></div>`;
+   <div class="levels">${LEVELS.map((l,i)=>`<div><b>Level ${i+1}</b><span>${NEED} answers · ${l.secs}s${i===LEVELS.length-1?" · hardest letters":""}</span></div>`).join("")}<div><b>Bonus</b><span>Channeled songs · ${SONG_ROUND.secs}s</span></div></div>`;
 }
 function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<h2>How to play</h2>${rulesHTML()}
-   <label for="pname">Your name for the leaderboard</label><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><p class="namemsg" id="namemsg" role="alert"></p>
-   <div class="actions"><button class="btn hot" id="start"><i class="fa-solid fa-play"></i> Start</button></div>`;
+  $("panel").innerHTML=`<label for="pname">Your name for the leaderboard</label>
+   <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="start"><i class="fa-solid fa-play"></i> Start</button></div>
+   <p class="namemsg" id="namemsg" role="alert"></p>
+   <h2 style="margin-top:18px">How to play</h2>${rulesHTML()}`;
   const go=()=>{ const raw=$("pname").value.trim();
     if(raw && !cleanName(raw)){ $("namemsg").textContent="Pick a different name. Keep it clean, this board is public."; $("pname").focus(); $("pname").select(); return; }
     st.name=cleanName(raw)||"Player"; st.cleared=[]; st.finished=false; try{localStorage.setItem("dialedin-name",st.name)}catch(e){} audio(); st.level=1; startLevel(); };
   $("start").onclick=go; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
 }
 function resetGame(straightIn){
-  stopClock(); Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),items:[],streak:0,longRun:0,used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false});
+  stopClock(); $("boardsec").hidden=true; Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),items:[],streak:0,longRun:0,used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false});
   $("timebar").style.strokeDashoffset=0; $("time").textContent="--"; say(""); hud();
   if(straightIn===true){ st.level=1; startLevel(); } else showStart();
 }
@@ -558,7 +565,7 @@ $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
 let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); if(typed.endsWith("wearechanneled")) secret(); } });
 
-soundUI(); renderTray(); hud(); showStart(); loadBoard();
+soundUI(); renderTray(); hud(); showStart();
 })();
 </script>
 </body>
