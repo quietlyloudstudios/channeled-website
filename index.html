@@ -206,7 +206,7 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .gig{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);transition:background .2s}
 .gig:hover{background:rgb(255 255 255 / .02)}
 .date{font-family:var(--disp);font-stretch:125%;font-weight:800;line-height:1;white-space:nowrap}
-.date b{display:block;font-size:40px}.date small{font-size:14px;color:var(--hot);font-family:Inter;font-weight:600;letter-spacing:.02em}
+.date b{display:block;font-size:40px}.date b.tbc{font-size:26px;letter-spacing:.04em;padding:8px 0 4px}.date small{font-size:14px;color:var(--hot);font-family:Inter;font-weight:600;letter-spacing:.02em}
 .where b{font-size:20px;display:block}.where span{color:var(--mute)}
 .gig .btn{min-height:44px;white-space:nowrap}
 .gig .price{display:block;margin-top:4px;color:var(--hot);font-weight:600;font-size:14px}
@@ -656,7 +656,7 @@ const CONFIG = {
   ],
   /* BLOG: your posts come from the "Blog" tab of your Google Sheet (see blogSheetCsv below). */
   posts: [],
-  blogSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1212652873&single=true&output=csv",   // the Blog tab's "Publish to web" CSV link
+  blogSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1400161295&single=true&output=csv",   // the Blog tab's "Publish to web" CSV link
   blogSheetBackup: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Blog",   // used if the link above can't load
   live: [
     ["media/live-1.jpg","Ben on vocals"],
@@ -721,7 +721,7 @@ const CONFIG = {
   // TOUR DATES FROM GOOGLE SHEETS: paste your sheet's "Publish to web" CSV link here.
   // When set, the sheet replaces the "shows" list above (the list above is the backup if the sheet can't load).
   storeSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=726663947&single=true&output=csv",   // the Store tab's "Publish to web" CSV link
-  showsSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1400161295&single=true&output=csv",   // the Tour dates tab's "Publish to web" CSV link
+  showsSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1212652873&single=true&output=csv",   // the Tour dates tab's "Publish to web" CSV link
   showsSheetBackup: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Tour%20dates",   // used if the link above can't load
   formEndpoint: "https://api.web3forms.com/submit",
   formKey: "c3d05f68-88f7-4e8a-85cd-67459aa158dd"   // Web3Forms access key (public by design): forms are emailed to the address set up at web3forms.com
@@ -742,7 +742,7 @@ $("#rail").innerHTML = CONFIG.members.map(m=>`<figure class="card"><div class="p
 
 const fmt = d => { const [y,m,dd]=d.split("-").map(Number); const dt=new Date(y,m-1,dd); return {day:String(dd).padStart(2,"0"), mon:dt.toLocaleString("en",{month:"short"}), wk:dt.toLocaleString("en",{weekday:"short"}), y}; };
 const showRow = s => { const f=fmt(s.date); const st=s.status==="tickets"&&!/^https?:/.test(s.url||"")?"soon":s.status; const act = st==="played"?`<span class="sold">Played</span>`: st==="free"?`<span class="sold">Free entry</span>`: st==="sold"?`<span class="sold">Sold out</span>`: st==="soon"?`<span class="sold">On sale soon</span>`:`<a class="btn hot" href="${esc(s.url)}" target="_blank" rel="noopener">Tickets</a>`;
-  return `<li class="gig"><div class="date"><b>${f.day}</b><small>${f.mon} ${f.y}</small></div><div class="where"><b>${esc(s.city)}</b><span>${esc(f.wk)}${s.time?" "+esc(s.time):""}${s.venue?" · "+esc(s.venue):""}${s.town?", "+esc(s.town):""}</span>${s.price&&st!=="played"?`<small class="price">${esc(s.price)}</small>`:""}</div>${act}</li>`; };
+  return `<li class="gig"><div class="date">${s.tbc?`<b class="tbc">TBC</b><small>${esc(s.tbc)}</small>`:`<b>${f.day}</b><small>${f.mon} ${f.y}</small>`}</div><div class="where"><b>${esc(s.city)}</b><span>${s.tbc?"Date to be confirmed":esc(f.wk)}${s.time?" "+esc(s.time):""}${s.venue?" · "+esc(s.venue):""}${s.town?", "+esc(s.town):""}</span>${s.price&&st!=="played"?`<small class="price">${esc(s.price)}</small>`:""}</div>${act}</li>`; };
 const today = (()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
 const renderShows = list => {
 const shows = [...list].sort((a,b)=>a.date<b.date?-1:1);
@@ -772,6 +772,11 @@ const toISO = v => { v=String(v).trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[
   if ((m=v.match(/^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i)) && mon(m[1])) return `${m[3]}-${pad(mon(m[1]))}-${pad(m[2])}`;
   if ((m=v.match(/^(\d{5})(\.\d+)?$/))) { const d=new Date(Date.UTC(1899,11,30)+(+m[1])*864e5); return d.toISOString().slice(0,10); }   // spreadsheet serial number
   return ""; };
+const partialDate = v => { v=String(v).trim(); let m;   // "2027" or "Mar 2027" / "March 2027" / "03/2027" => sorts at the end of that period, shown as date TBC
+  if ((m=v.match(/^(\d{4})$/))) return {date:`${m[1]}-12-31`, tbc:m[1]};
+  if ((m=v.match(/^([a-z]{3})[a-z]*\.?\s+(\d{4})$/i)) && MONTHS[m[1].toLowerCase()]) { const mo=MONTHS[m[1].toLowerCase()]; return {date:`${m[2]}-${String(mo).padStart(2,"0")}-${new Date(+m[2],mo,0).getDate()}`, tbc:m[1].slice(0,3)+" "+m[2]}; }
+  if ((m=v.match(/^(\d{1,2})[\/.-](\d{4})$/)) && +m[1]>=1 && +m[1]<=12) { const mo=+m[1]; return {date:`${m[2]}-${String(mo).padStart(2,"0")}-${new Date(+m[2],mo,0).getDate()}`, tbc:new Date(+m[2],mo-1,1).toLocaleString("en",{month:"short"})+" "+m[2]}; }
+  return null; };
 const STATUS = v => { v=String(v).toLowerCase(); if(/sold/.test(v)) return "sold"; if(/free/.test(v)) return "free"; if(/soon|tba|tbc|announce/.test(v)) return "soon"; if(/played|past|done/.test(v)) return "played"; return "tickets"; };
 if (CONFIG.showsSheetCsv) {
   const getCsv = u => fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ if(/^\s*</.test(t)) throw 0; return t; });
@@ -780,7 +785,7 @@ if (CONFIG.showsSheetCsv) {
     const head = rows[0].map(h=>h.trim().toLowerCase()); const col = k => head.findIndex(h=>h.startsWith(k));
     const iD=col("date"), iE=col("event"), iV=col("venue"), iT=col("town"), iH=col("start"), iP=col("price"), iL=col("ticket"), iS=col("status");
     const g = (r,i) => i<0 ? "" : String(r[i]||"").trim();
-    const list = rows.slice(1).map(r=>({date:toISO(g(r,iD)), city:g(r,iE), venue:g(r,iV), town:g(r,iT), time:g(r,iH), price:g(r,iP), url:g(r,iL), status:STATUS(g(r,iS))})).filter(x=>x.date&&x.city);
+    const list = rows.slice(1).map(r=>({date:toISO(g(r,iD)), tbc:"", ...(toISO(g(r,iD)) ? {} : partialDate(g(r,iD))||{}), city:g(r,iE), venue:g(r,iV), town:g(r,iT), time:g(r,iH), price:g(r,iP), url:g(r,iL), status:STATUS(g(r,iS))})).filter(x=>x.date&&x.city);
     renderShows(list);
   }).catch(()=>{ /* keep the backup list */ });
 }
