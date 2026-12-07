@@ -261,12 +261,12 @@ const CONFIG = {
   secretUrl: "https://www.youtube.com/watch?v=9HCQ6FGBvCw",
   spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"
 };
-// 3 rounds. Name as many bands or artists as you can in 60 seconds.
+// 3 rounds. Name as many bands or artists as you can in 30 seconds.
 // Any letter can come up. Hard letters are bonus rounds: double or triple points.
-const LEVELS = [ {secs:60}, {secs:60}, {secs:60} ];
+const LEVELS = [ {secs:30}, {secs:30}, {secs:30} ];
 const EASY = "SBMTCPDRGLHFKA", BONUS2 = "ENWJOI", BONUS3 = "ZYUVQX";
 const BONUS_CHANCE = 0.4;   // rounds 2 and 3; round 1 is always an easy letter
-const SONG_ROUND = {secs:60, pts:300, need:3};   // then name 3 Channeled songs
+const SONG_ROUND = {secs:30, pts:300, need:3};   // then name 3 Channeled songs
 // Every Channeled song (from Spotify). Brackets and "Extended" are ignored when matching.
 const SONGS = ["Come Home","Prophets and Media","Bring It Back","Deeper","Just Say It!","Slow But Steady","Open Up","Your Way","No More","When We're Gone","After We're Gone","The Storm","Savage Dream","Angel","The End","Channeled","Remember","If I Had A DeLorean","The Taste Of Blood","After","Beyond The Realm Of Being","Maverick","Again","Good Love","Interpretation","In The Interest Of The Quantum Realm","Perception","Way Beyond The Realm Of Being","I Heard Her Sing","I Can't Quite Put My Finger On It","On The Flipside","A Conversation With You","When You Just Can't Turn The Volume Down","The Gap Between Thoughts","Is That Glass?","Isolation","Where Did It All Go Wrong?","In Some Other Universe","Just A Minute, Please","Inside The Light","Yeah, I Figured","Stuck In Reverse","Out Into The Wild","It's Possible","Build It Up","My Song For You","Focused","The Explorer","Young Adult","Jayrilla"];
 if (/[?&]test=1\b/.test(location.search)) { LEVELS.forEach(l=>l.secs=8); SONG_ROUND.secs=8; }   // quick test mode: short clocks only
@@ -286,10 +286,19 @@ const D = window.DIALED || {acts:"",terms:"",genres:[]};
 const GENRES = D.genres || [];
 const ACTS = D.acts.split("\n").filter(Boolean).map((line,i)=>{ const [name,y,g,al,k]=line.split("|"); const key=norm(name); return {name,key,y:+y||0,g:parseInt(g||"0",36),rank:i,first:key[0],multi:words(name).length>=2,al:(al||"").split(";").filter(Boolean),kiwi:k==="k"}; }).filter(a=>a.key);
 const BYKEY = new Map(); ACTS.forEach(a=>{ if(!BYKEY.has(a.key)) BYKEY.set(a.key,a); });
-ACTS.forEach(a=>a.al.forEach(x=>{ const k=norm(x); if(k&&!BYKEY.has(k)) BYKEY.set(k,a); }));   // other names (RHCP, 2Pac, Miley...)
+ACTS.forEach(a=>a.al.forEach(x=>{ const k=norm(x); if(k&&!BYKEY.has(k)) BYKEY.set(k,a); }));
+[["tswift","Taylor Swift"],["swifty","Taylor Swift"]].forEach(([k,n])=>{ const a=BYKEY.get(norm(n)); if(a&&!BYKEY.has(k)) BYKEY.set(k,a); });   // other names (RHCP, 2Pac, Miley...)
 const SONGKEYS = new Map(); SONGS.forEach(s=>SONGKEYS.set(norm(s.replace(/\(.*?\)/g,"")),s));
 
-const lev = (a,b,max) => { if(Math.abs(a.length-b.length)>max) return max+1; let prev=Array.from({length:b.length+1},(_,i)=>i); for(let i=1;i<=a.length;i++){ const cur=[i]; let best=i; for(let j=1;j<=b.length;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); if(cur[j]<best) best=cur[j]; } if(best>max) return max+1; prev=cur; } return prev[b.length]; };
+const lev = (a,b,max) => { // edit distance; swapped neighbouring letters count as one typo
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let pp=null, prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const cur=[i]; let best=i;
+    for(let j=1;j<=b.length;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(pp && i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) cur[j]=Math.min(cur[j],pp[j-2]+1);
+      if(cur[j]<best) best=cur[j]; }
+    if(best>max) return max+1; pp=prev; prev=cur; }
+  return prev[b.length]; };
 const fuzzy = (key, list) => { // small typos are fine on longer names
   const max = key.length>=12?2:key.length>=6?1:0; if(!max) return null;
   let best=null, bd=max+1; for(const a of list){ if(Math.abs(a.key.length-key.length)>max) continue; const d=lev(key,a.key,max); if(d<bd){bd=d;best=a; if(d===0)break;} } return best;
@@ -438,7 +447,7 @@ function startLevel(){
   $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio();
   spinTo(st.letter, ()=>{
     $("ask").innerHTML=`Bands &amp; artists starting with <span class="L big">${st.letter}</span>`;
-    const ex = (st.answers.filter(a=>/^the /i.test(a.name) && a.name.length<22).sort((a,b)=>(b.year||0)-(a.year||0))[0]||{}).name;
+    const ex = (st.answers.filter(a=>/^the /i.test(a.name) && a.name.length<22).sort((a,b)=>a.rank-b.rank)[0]||{}).name;
     const tip = `Type as many as you can. Bands with "The" count too${ex?`: <b>${esc(ex)}</b> counts for ${st.letter}`:""}.`;
     $("rule").innerHTML = (st.mult>1 ? `<b class="bonus">Bonus round! Hard letter, so every answer is worth ${st.mult===3?"TRIPLE":"DOUBLE"} points.</b><br>` : "") + tip;
     if(st.mult>1) banner("Bonus round!", (st.mult===3?"Triple":"Double")+" points");
@@ -523,7 +532,7 @@ function rulesHTML(){
 function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">60 seconds a round. 3 rounds. Then 3 Channeled songs.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
+  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then ${SONG_ROUND.need} Channeled songs.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
   $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
