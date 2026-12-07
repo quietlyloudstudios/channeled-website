@@ -971,12 +971,18 @@ const send = async (form, okEl, msg, subject) => {
           const j = await r.json().catch(()=>({}));
           const ok = r.ok && String(j.success) !== "false";
           okEl.textContent = ok ? msg : "Something went wrong. Please DM us on Instagram @channelednz."; if(ok) form.reset(); }
-    catch { okEl.textContent = "Couldn't send right now. Please DM us on Instagram @channelednz."; }
+    catch {   // background send blocked (ad blocker, network): fall back to a normal form post, which browsers always allow
+      const f = document.createElement("form"); f.method = "POST"; f.action = CONFIG.formEndpoint.replace("/ajax/","/"); f.style.display = "none";
+      fd.set("_next", location.origin + location.pathname + (form.id==="news" ? "#subscribed" : "#thanks"));
+      for (const [k,v] of fd.entries()){ const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
+      document.body.appendChild(f); f.submit(); }
   });
 };
 send($("#news"), $("#newsOk"), "You're on the list. See you at the front.", fd => "Newsletter sign-up: " + fd.get("email"));
 send($("#contact"), $("#contactOk"), "Thanks! Your message is on its way to the band.", fd => (fd.get("topic")||"Message") + " from " + (fd.get("name")||"website"));
 
+if (location.hash === "#subscribed"){ history.replaceState(null,"",location.pathname); setTimeout(()=>{ const o=$("#newsOk"); if(o){ o.textContent="You're on the list. See you at the front."; o.scrollIntoView({block:"center"}); } },600); }
+if (location.hash === "#thanks"){ history.replaceState(null,"",location.pathname+"#find-us"); setTimeout(()=>{ const o=$("#contactOk"); if(o) o.textContent="Thanks! Your message is on its way to the band."; },300); }
 addEventListener("hashchange", route);
 route();
 setTimeout(()=>$("#hero").classList.add("in"), 1300);
