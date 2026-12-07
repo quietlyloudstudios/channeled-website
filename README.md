@@ -1,33 +1,16 @@
-# Channeled — band website
+# Channeled: band website
 
-One file (`index.html`) plus a `media/` folder. No build step.
+One page (`index.html`) plus a `media/` folder. No build step. Hosted on Netlify from this GitHub repo: commit a change and the live site updates in about a minute.
 
-## Add your stuff (drop files into `media/` with these exact names)
-| File | What it does |
-|---|---|
-| `media/logo.png` | Your NN logo (transparent PNG). Replaces the drawn NN in the hero. |
-| `media/channeled.mp3` | The song that plays when someone presses "Turn the sound on". |
-| `media/hero.mp4` | Optional: an MP4 copy of the music video. Plays smoother than YouTube. If missing, the YouTube video plays instead. |
-| `media/member1.jpg` … `member4.jpg` | Band photos (portrait, about 4:5). |
+## Updating gigs and blog posts
+Both come from the band's Google Sheet, so there is no need to touch the code:
+- **Tour dates** tab: one row per gig. Past dates move to "Where we've been" by themselves.
+- **Blog** tab: one row per post. Set "Show on site?" to Yes to publish, No to keep it as a draft.
 
-## Change the words, dates and links
-Open `index.html`, find `const CONFIG` near the bottom. Edit the bio, members, shows, releases,
-socials and contact emails there. Set `SAMPLE = false` when done to hide the "sample" notes.
+The sheet must stay shared as "Anyone with the link can view".
 
-## Contact + newsletter forms
-Make a free form at formspree.io and paste its URL into `formEndpoint` in CONFIG.
+## Changing everything else
+Open `index.html` and find `const CONFIG`. The bio, members, releases, press quotes, "As seen at" logos, photos and social links are all set there. New photos and logos go in `media/`.
 
-## Hosting (free)
-- **Netlify Drop**: drag the whole folder onto app.netlify.com/drop. Done.
-- **GitHub Pages**: push the folder to a repo, turn on Pages.
-- Then point your own domain (e.g. channeledband.com) at it.
-Google Sites can't run a custom site like this — it only allows small embedded blocks.
-
-## Managing tour dates with Google Sheets
-1. Google Sheets → File → Import → Upload `tour-dates-template.csv` → "Replace spreadsheet".
-2. Keep the header row exactly: Date | Event | Venue / details | Ticket link | Status
-   - Date: 21/11/2026 (or 2026-11-21, or 21 Nov 2026)
-   - Status: Tickets (needs a ticket link), On sale soon, Sold out, Free
-3. File → Share → Publish to web → choose the tab → "Comma-separated values (.csv)" → Publish → copy the link.
-4. Paste that link into `showsSheetCsv: ""` in index.html (CONFIG section). Re-upload to Netlify once.
-After that: edit the sheet, and the site updates within ~5 minutes. Past dates move to "Recent shows" by themselves.
+## Forms
+The contact and newsletter forms use Netlify Forms. Submissions appear under **Forms** in Netlify, and email notifications are set in Netlify's site settings.
