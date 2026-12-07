@@ -388,10 +388,21 @@ function isBadName(raw){
 // Only plain letters (accents and macrons fine), numbers, spaces and . ' _ - are allowed. Look-alike letters from other alphabets are removed.
 const cleanName = n => { const raw=String(n||"").normalize("NFKC"); n=raw.replace(/[^\p{Script=Latin}\p{N} .'_-]/gu,"").replace(/\s+/g," ").trim().slice(0,16); if(n.replace(/\s/g,"").length < raw.replace(/\s/g,"").length) return ""; return (!n||n.length<2||isBadName(n)) ? "" : n; };
 function localBoard(){ try{ return JSON.parse(localStorage.getItem("dialedin-board")||"[]"); }catch(e){ return []; } }
+// Read the board. Try a normal request first; if the browser blocks it (Safari can), load it as a script instead.
+async function getBoard(){
+  const url = CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now();
+  try{ const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(url,{cache:"no-store",signal:ctl.signal}); clearTimeout(tm); const j=await r.json(); if(Array.isArray(j)) return j; }catch(e){}
+  return await new Promise((ok,fail)=>{ const cb="dtBoard"+Date.now(); const sc=document.createElement("script");
+    const done=v=>{ delete window[cb]; sc.remove(); clearTimeout(tm); v?ok(v):fail(new Error("board")); };
+    const tm=setTimeout(()=>done(null),8000); window[cb]=rows=>done(Array.isArray(rows)?rows:null); sc.onerror=()=>done(null);
+    sc.src=url+"&callback="+cb; document.head.appendChild(sc); });
+}
 async function loadBoard(me){
   const note="Play a game and save your score. The top 3 make the board.";
   if(CONFIG.boardUrl){
-    try{ const r=await fetch(CONFIG.boardUrl+(CONFIG.boardUrl.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); let rows=(await r.json()).map(x=>({n:x.n,s:+x.s}));
+    try{ let rows=(await getBoard()).map(x=>({n:x.n,s:+x.s}));
+      try{ localStorage.setItem("dialtone-board-cache",JSON.stringify(rows)); }catch(e){}
       let found=false; rows.forEach(x=>{ if(me && !found && x.n===me.n && x.s===me.s){ x.me=true; found=true; } });
       if(me && !found){ rows.push({n:me.n,s:me.s,me:true}); rows.sort((a,b)=>b.s-a.s); }   // show your score right away, even before Google has saved it
       renderBoardLocal(rows, note); return found; }catch(e){}
@@ -568,7 +579,9 @@ $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
 let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); if(typed.endsWith("wearechanneled")) secret(); } });
 
-soundUI(); hud(); showStart(); loadBoard();
+soundUI(); hud(); showStart();
+try{ const c=JSON.parse(localStorage.getItem("dialtone-board-cache")||"null"); if(Array.isArray(c)) renderBoardLocal(c,"Play a game and save your score. The top 3 make the board."); else $("boardNote").textContent="Loading the leaderboard…"; }catch(e){}
+loadBoard();
 })();
 </script>
 </body>
