@@ -10,14 +10,14 @@
 <meta property="og:site_name" content="Channeled">
 <meta property="og:title" content="Channeled: “Come Home” (official music video)">
 <meta property="og:description" content="New single and music video out now. Rock meets pro wrestling, filmed in Papakura. Press play.">
-<meta property="og:image" content="https://channeled-website.netlify.app/media/share.jpg?v=2">
-<meta property="og:url" content="https://channeled-website.netlify.app/">
-<link rel="canonical" href="https://channeled-website.netlify.app/">
+<meta property="og:image" content="https://quietlyloudstudios.github.io/channeled-website/media/share.jpg?v=2">
+<meta property="og:url" content="https://quietlyloudstudios.github.io/channeled-website/">
+<link rel="canonical" href="https://quietlyloudstudios.github.io/channeled-website/">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Channeled: “Come Home” (official music video)">
 <meta name="twitter:description" content="New single and music video out now. Press play.">
-<meta name="twitter:image" content="https://channeled-website.netlify.app/media/share.jpg?v=2">
+<meta name="twitter:image" content="https://quietlyloudstudios.github.io/channeled-website/media/share.jpg?v=2">
 <meta name="theme-color" content="#0f0d12">
 <link rel="artifact-thumbnail" href="media/share.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,7 +98,12 @@ body:not(.home) .stage{display:none}
 .spx,.spopen{position:absolute;border:0;cursor:pointer;color:#fff;display:grid;place-items:center}
 .spx{top:-12px;right:-8px;width:28px;height:28px;border-radius:50%;background:rgb(23 20 28 / .95);border:1px solid var(--line);font-size:12px}
 .spopen{display:none;left:0;bottom:0;width:52px;height:52px;border-radius:50%;background:#1db954;font-size:26px;box-shadow:0 10px 30px rgb(0 0 0 / .4)}
-.spdock.min iframe,.spdock.min .spx{display:none}.spdock.min .spopen{display:grid}
+.spcard{display:flex;align-items:center;gap:12px;height:80px;padding:8px 14px 8px 8px;border-radius:12px;background:#282828;color:#fff;text-decoration:none;box-shadow:0 10px 40px rgb(0 0 0 / .45)}
+.spcard img{width:64px;height:64px;border-radius:6px;object-fit:cover}
+.spcard span{flex:1;min-width:0;line-height:1.3}.spcard b{display:block;font-size:15px}.spcard small{color:#b3b3b3;font-size:13px}
+.spcard .splogo{font-size:20px;color:#fff;opacity:.9;align-self:flex-start;margin-top:4px}
+.spcard .spplay{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#000;font-size:14px;font-style:normal}
+.spdock.min iframe,.spdock.min .spcard,.spdock.min .spx{display:none}.spdock.min .spopen{display:grid}
 .launch .cta .btn{min-height:54px;padding:0 26px;font-size:16px}
 .word img{width:100%}
 body.home .nav:not(.solid) .mark{opacity:0;pointer-events:none;position:absolute}
@@ -713,7 +718,7 @@ const CONFIG = {
   // TOUR DATES FROM GOOGLE SHEETS: paste your sheet's "Publish to web" CSV link here.
   // When set, the sheet replaces the "shows" list above (the list above is the backup if the sheet can't load).
   showsSheetCsv: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Tour%20dates",
-  formEndpoint: ""   // paste a Formspree (or similar) URL here to receive messages & sign-ups by email
+  formEndpoint: "https://formsubmit.co/ajax/quietlyloudstudios@gmail.com"   // FormSubmit emails every form to this address. After activating, swap the email for the private code FormSubmit sends.
 };
 const SAMPLE = false; // set to true to show "sample" notes
 
@@ -822,20 +827,28 @@ $("#seenrow").innerHTML = (CONFIG.seenAt||[]).map(x=>{
   const inner = x.logo ? `<img src="${esc(x.logo)}" alt="${esc(x.name)} ${esc(x.note||"")}" loading="lazy">` : `<span class="badge">${esc(x.name)}${x.note?`<small>${esc(x.note)}</small>`:""}</span>`;
   return /^https?:/.test(x.url||"") ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>` : `<span>${inner}</span>`; }).join("");
 if(!(CONFIG.seenAt||[]).length) $("#seen").remove();
-/* Spotify players (only on the live site, not inside previews) */
-if (window.self===window.top && /^https?:/.test(location.protocol)) {
-  /* Floating Spotify mini player replaces the site's own player on the live site */
-  const SP_TRACK="6Z3dHCorfbpXpbXmNt6L6Z";
+/* Floating Spotify mini player (bottom left). On the live site it is Spotify's own player;
+   inside previews, where Spotify can't load, it is a look-alike bar that opens the song in Spotify. */
+{
+  const SP_TRACK="6Z3dHCorfbpXpbXmNt6L6Z", SP_URL="https://open.spotify.com/track/"+SP_TRACK;
+  const live = window.self===window.top && /^https?:/.test(location.protocol);
   const dock=document.createElement("div"); dock.className="spdock"; dock.id="spdock";
-  dock.innerHTML='<iframe title="Come Home on Spotify" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/track/'+SP_TRACK+'?utm_source=generator&theme=0"></iframe><button class="spx" aria-label="Hide the player"><i class="fa-solid fa-chevron-down"></i></button><button class="spopen" aria-label="Show the Spotify player"><i class="fa-brands fa-spotify"></i></button>';
+  dock.innerHTML=(live
+    ? '<iframe title="Come Home on Spotify" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/track/'+SP_TRACK+'?utm_source=generator&theme=0"></iframe>'
+    : '<a class="spcard" href="'+SP_URL+'" target="_blank" rel="noopener"><img src="media/cover-come-home.jpg" alt=""><span><b>Come Home</b><small>Channeled</small></span><i class="fa-brands fa-spotify splogo"></i><em class="spplay"><i class="fa-solid fa-play"></i></em></a>')
+    +'<button class="spx" aria-label="Hide the player"><i class="fa-solid fa-chevron-down"></i></button><button class="spopen" aria-label="Show the Spotify player"><i class="fa-brands fa-spotify"></i></button>';
   document.body.appendChild(dock);
   dock.querySelector(".spx").addEventListener("click",()=>dock.classList.add("min"));
   dock.querySelector(".spopen").addEventListener("click",()=>dock.classList.remove("min"));
   $("#player").hidden = true;
   const hs=$("#heroSound"), a=document.createElement("a");
-  a.className="btn"; a.id="heroSound"; a.href="https://open.spotify.com/track/"+SP_TRACK; a.target="_blank"; a.rel="noopener";
+  a.className="btn"; a.id="heroSound"; a.href=SP_URL; a.target="_blank"; a.rel="noopener";
   a.innerHTML='<i class="fa-brands fa-spotify"></i> Play on Spotify'; hs.replaceWith(a);
   setTimeout(()=>dock.classList.add("show"), 3500);
+}
+/* Spotify players (only on the live site, not inside previews) */
+if (window.self===window.top && /^https?:/.test(location.protocol)) {
+
   const f=document.createElement("iframe"); f.src="https://open.spotify.com/embed/playlist/3KdggaSbc4UaEpfgzHAlhf?utm_source=generator&theme=0";
   f.loading="lazy"; f.title="We Are Channeled playlist on Spotify"; f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
   f.addEventListener("load",()=>{}); $("#plist").appendChild(f);
@@ -960,20 +973,24 @@ const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.
 const reveal = () => document.querySelectorAll(".show-view .rv:not(.seen)").forEach(el=>io.observe(el));
 
 /* ---------- forms ---------- */
-const send = async (form, okEl, msg) => {
+const send = async (form, okEl, msg, subject) => {
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    if (form.querySelector('[name="bot-field"]').value) return;   // spam bots fill the hidden box
     const live = /^https?:$/.test(location.protocol) && !/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname);
-    if (!CONFIG.formEndpoint && !live){ okEl.textContent = msg + " (Preview only: this sends for real on the live site.)"; form.reset(); return; }
-    try { const r = CONFIG.formEndpoint
-            ? await fetch(CONFIG.formEndpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}})
-            : await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()});   // Netlify Forms
-          okEl.textContent = r.ok ? msg : "Something went wrong — please try again."; if(r.ok) form.reset(); }
+    if (!live){ okEl.textContent = msg + " (Preview only: this sends for real on the live site.)"; form.reset(); return; }
+    const fd = new FormData(form); fd.delete("bot-field"); fd.delete("form-name");
+    fd.set("_subject", "[FORM] " + subject(fd)); fd.set("_template", "table"); fd.set("_captcha", "false");
+    if (fd.get("email")) fd.set("_replyto", fd.get("email"));
+    try { const r = await fetch(CONFIG.formEndpoint,{method:"POST",body:fd,headers:{Accept:"application/json"}});
+          const j = await r.json().catch(()=>({}));
+          const ok = r.ok && String(j.success) !== "false";
+          okEl.textContent = ok ? msg : "Something went wrong. Please DM us on Instagram @channelednz."; if(ok) form.reset(); }
     catch { okEl.textContent = "Couldn't send right now. Please DM us on Instagram @channelednz."; }
   });
 };
-send($("#news"), $("#newsOk"), "You're on the list. See you at the front.");
-send($("#contact"), $("#contactOk"), "Thanks! Your message is on its way to the band.");
+send($("#news"), $("#newsOk"), "You're on the list. See you at the front.", fd => "Newsletter sign-up: " + fd.get("email"));
+send($("#contact"), $("#contactOk"), "Thanks! Your message is on its way to the band.", fd => (fd.get("topic")||"Message") + " from " + (fd.get("name")||"website"));
 
 addEventListener("hashchange", route);
 route();
