@@ -47,6 +47,11 @@ button{font:inherit;color:inherit}
 .title p{color:var(--mute);margin:8px 0 0}
 .stage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding:24px 0 40px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}.dialcol{max-width:380px;margin:0 auto;width:100%}}
+/* the dial scales to the screen so it always fits; the big title hides once a round starts */
+.dialcol{width:100%;max-width:min(440px,calc(100svh - 190px));min-width:0;justify-self:center}
+body.playing .title{display:none}
+body.playing .stage{padding-top:18px}
+@media(max-width:900px){.dialcol{max-width:min(380px,calc(100svh - 300px))}}
 /* the dial */
 .dialcol{position:relative}
 .dial{position:relative;width:100%;aspect-ratio:1}
@@ -180,10 +185,23 @@ table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-c
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:22px clamp(16px,4vw,40px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){
  .top{padding:10px 14px}.brand{font-size:16px}.brand img{height:26px}.top .btn.sm span{display:none}.top .btn.sm{padding:0 14px}.iconbtn{width:38px;height:38px}
- .title{padding:14px 0 0}.title h1{font-size:40px}.title h1 .logo{width:min(330px,84vw)}.title p{font-size:14px}
- body.playing .title{display:none}
+ .title{padding:14px 0 0}.title h1{font-size:40px}.title h1 .logo{width:min(280px,72vw)}.title p{font-size:14px}
  .stage{padding-top:12px;gap:14px}
- .dialcol{max-width:230px}.clock{margin-top:6px}.clock b{font-size:32px}
+ .dialcol{max-width:min(180px,calc(100svh - 420px))}
+ /* phone, before the game: keep the Start button on screen */
+ body:not(.playing) .title p,body:not(.playing) .hud,body:not(.playing) .clock{display:none}
+ body:not(.playing) .panel{margin-top:0}
+ body:not(.playing) .playcol{order:-1}.clock{margin-top:6px}.clock b{font-size:32px}
+ /* phone, mid-round: small dial with the clock beside it, so the answer box stays above the keyboard */
+ body.playing .stage{padding-top:10px;gap:10px}
+ body.playing .dialcol{display:flex;align-items:center;justify-content:center;gap:18px;max-width:none}
+ body.playing .dial{width:min(42vw,25svh);flex:none}
+ body.playing .prompt .kick{display:none}
+ body.playing .clock{flex-direction:column;align-items:center;gap:2px;margin:0}
+ body.playing .clock b{font-size:42px}
+ body.playing .hud{gap:6px}body.playing .stat{padding:6px 10px}body.playing .stat b{font-size:18px}
+ body.playing .prompt{margin-top:10px}body.playing .prompt h2{font-size:20px}body.playing .prompt p{font-size:13px;margin-top:4px}
+ body.playing .entry{margin-top:10px}
  .stat{padding:8px 12px;border-radius:12px}.stat b{font-size:20px}.stat small{font-size:11px}
  .prompt{margin-top:12px}.prompt h2{font-size:22px}.prompt p{font-size:14px}
  .entry input{min-height:50px;font-size:17px;padding:0 18px}.entry .btn{padding:0 18px}
@@ -408,8 +426,9 @@ function renderBoardLocal(rows, note){ rows = rows.filter(r => r && cleanName(r.
 /* ---------- leaderboard ---------- */
 /* Clean-names filter. BAD_IN is caught anywhere in a name (even spaced out or with 4=a, 0=o, $=s etc.).
    BAD_WORD is caught only as a whole word, so real names like Cassie, Hancock or Dickens still work. */
-const BAD_IN = ("fuck fuc fuk fuq fck fvck phuck phuk shit shiit sht cunt kunt nigg nigr niga nigger negro neger fagg faggot bitch biatch wank twat pussy pussi nazi hitler whore hoor slut porn penis vagina dildo asshole arsehole bastard bollock bugger jizz spunk retard spastic tranny shemale blowjob handjob rimjob orgasm horny milf pedo paedo pedophil incest motherf mofo cocksuck dickhead dickhed knobhead bellend tosser wanker boob titties tittie clitoris clit kkk heil siegheil whitepower whitepride jihad terrorist molest semen sperm erection boner masturb jerkoff jackoff cumshot cumslut creampie gangbang bukkake deepthroat felch queef smegma ballsack nutsack scrotum testicle schlong hentai childporn loli nudes nipple nympho prostitut hooker skank cuck dildo vibrator fisting sodom bestial beastial zoophil necrophil genocide holocaust auschwitz alqaeda taliban suicid killyourself killurself hangyourself murder diarrh shart feces faeces dookie cocaine heroin chingchong wetback beaner raghead towelhead sandnig paki gollywog golliwog goolies spunk minge fanny 1488 5318008 80085 58008").split(" ");
-const BAD_WORD = ("ass arse arses anal anus cum cums cumming cock cocks dick dicks dik tit tits titty fag fags dyke homo coon kike chink gook spic wop sex sexy sexx xxx piss pissed prick knob shag nonce poo poop poos crap butt butts butthole nob scrote 69 420 hoe hoes thot gay gays lesbo lezbo tard spaz nazis rape raped rapes rapey isis kys kms meth weed pube pubes turd turds fart farts nude naked pimp porno jizz cumm erect wee wees boobs boob tities vag puss fap faps kill killer killing die dead death gore vomit puke pee peepee willy wanks bum bums bumhole mong mongol jap nig nigs rapist rapists raping pron bich biches").split(" ");
+const BAD_IN = ("fuck fuc fuk fuq fck fvck phuck phuk shit shiit sht cunt kunt nigg nigr niga nigger negro neger fagg faggot bitch biatch wank twat pussy pussi nazi hitler whore hoor slut porn penis vagina dildo asshole arsehole bastard bollock bugger jizz spunk retard spastic tranny shemale blowjob handjob rimjob orgasm horny milf pedo paedo pedophil incest motherf mofo cocksuck dickhead dickhed knobhead bellend tosser wanker boob titties tittie clitoris clit kkk heil siegheil whitepower whitepride jihad terrorist molest semen sperm erection boner masturb jerkoff jackoff cumshot cumslut creampie gangbang bukkake deepthroat felch queef smegma ballsack nutsack scrotum testicle schlong hentai childporn loli nudes nipple nympho prostitut hooker skank cuck dildo vibrator fisting sodom bestial beastial zoophil necrophil genocide holocaust auschwitz alqaeda taliban suicid killyourself killurself hangyourself murder diarrh shart feces faeces dookie cocaine heroin chingchong wetback beaner raghead towelhead sandnig paki gollywog golliwog goolies spunk minge fanny 1488 5318008 80085 58008 suck sux sucks idiot stupid moron dumb noob trash garbage rubbish pathetic useless worst stinks stinky stink smelly smells cringe stfu gtfo yourmum yourmom yourmother urmum urmom urmother yomama yomomma yamum shutup ugly dumbass dipshit jackass loser5 wack3").split(" ");
+const BAD_WORD = ("ass arse arses anal anus cum cums cumming cock cocks dick dicks dik tit tits titty fag fags dyke homo coon kike chink gook spic wop sex sexy sexx xxx piss pissed prick knob shag nonce poo poop poos crap butt butts butthole nob scrote 69 420 hoe hoes thot gay gays lesbo lezbo tard spaz nazis rape raped rapes rapey isis kys kms meth weed pube pubes turd turds fart farts nude naked pimp porno jizz cumm erect wee wees boobs boob tities vag puss fap faps kill killer killing die dead death gore vomit puke pee peepee willy wanks bum bums bumhole mong mongol jap nig nigs rapist rapists raping pron bich biches hate hates hater haters hated loser losers lame lamer fat fatty fatso pig pigs cow cows dork dorks weirdo freak freaks scum simp virgin boring blows bites wack whack worse rubbish bad trash sad sadge nob dumb").split(" ");
+const BAD_REV = "fuck shit cunt nigger nigga bitch slut whore porn penis dick cock pussy wank twat sucks".split(" ");
 const LEET = {"0":"o","1":"i","!":"i","|":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","+":"t","8":"b","9":"g","2":"z","6":"g","€":"e","£":"l","¥":"y","ph":"f"};
 function nameForms(raw){
   const base = String(raw||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -417,12 +436,13 @@ function nameForms(raw){
   const words = leet.split(/[^a-z0-9]+/).filter(Boolean), keep = base.split(/[^a-z0-9]+/).filter(Boolean);
   const squash = t => t.replace(/[^a-z0-9]/g,""), one = t => t.replace(/(.)\1+/g,"$1"), two = t => t.replace(/(.)\1{2,}/g,"$1$1");
   const joined = squash(leet), joinedRaw = squash(base), rev = t => t.split("").reverse().join("");
-  const strings = [joined, one(joined), two(joined), joinedRaw, one(joinedRaw), joined.replace(/ph/g,"f"), joined.replace(/ck/g,"k"), joined.replace(/[kq]/g,"c"), joined.replace(/z/g,"s"), joined.replace(/x/g,"cks"), joined.replace(/u/g,"oo"), rev(joined), rev(one(joined))];
-  return { strings, words:[...words, ...words.map(one), ...words.map(two), ...keep, joined, two(joined), one(joined), joinedRaw] };
+  const strings = [joined, one(joined), two(joined), joinedRaw, one(joinedRaw), joined.replace(/ph/g,"f"), joined.replace(/ck/g,"k"), joined.replace(/[kq]/g,"c"), joined.replace(/z/g,"s"), joined.replace(/x/g,"cks"), joined.replace(/u/g,"oo")];
+  return { strings, rev:[rev(joined), rev(one(joined))], words:[...words, ...words.map(one), ...words.map(two), ...keep, joined, two(joined), one(joined), joinedRaw] };
 }
 function isBadName(raw){
   const f = nameForms(raw);
   if (f.strings.some(t => BAD_IN.some(b => t.includes(b)))) return true;
+  if (f.rev.some(t => BAD_REV.some(b => t.includes(b)))) return true;   // backwards spelling, worst words only
   return f.words.some(w => BAD_WORD.includes(w) || BAD_WORD.includes(w.replace(/s$/,"")));
 }
 // Only plain letters (accents and macrons fine), numbers, spaces and . ' _ - are allowed. Look-alike letters from other alphabets are removed.
@@ -504,18 +524,16 @@ function submit(){
 
 /* ---------- rounds ---------- */
 function startLevel(){
-  document.body.classList.add("playing"); st.state="spinning"; st.songMode=false; pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0; st.lg=0;
+  document.body.classList.add("playing"); scrollTo({top:0}); st.state="spinning"; st.songMode=false; pickRound(); st.found=[]; st.fset=new Set(); st.lscore=0; st.lg=0;
   const lv=L(); $("panel").hidden=true; $("play").hidden=false; $("goal").hidden=false;
   $("kick").textContent=`Round ${st.level} of ${LEVELS.length}`; $("ask").innerHTML=`Spinning the dial…`; $("rule").textContent=""; say("");
   $("time").textContent=lv.secs; $("timebar").style.strokeDashoffset=0; hud(); audio();
   spinTo(st.letter, ()=>{
     $("ask").innerHTML=`Bands &amp; artists starting with <span class="L big">${st.letter}</span>`;
-    const tip = `Type as many as you can. First or last word counts (Taylor Swift = T or S), and "The" doesn't matter.`;
-    const g = st.genre!=null ? `<b class="gb">★ Genre bonus: ${esc(WHEEL[st.genre].n)} acts get +${GENRE_BONUS} extra.</b><br>` : "";
-    $("rule").innerHTML = (st.mult>1 ? `<b class="bonus">Bonus round! Hard letter, so every answer is worth ${st.mult===3?"TRIPLE":"DOUBLE"} points.</b><br>` : "") + g + tip;
+    const g = st.genre!=null ? `<b class="gb">★ ${esc(WHEEL[st.genre].n)} acts +${GENRE_BONUS} bonus</b>` : "";
+    $("rule").innerHTML = (st.mult>1 ? `<b class="bonus">Bonus round: ${st.mult===3?"triple":"double"} points!</b><br>` : "") + g;
     if(st.mult>1) banner("Bonus round!", (st.mult===3?"Triple":"Double")+" points");
     st.state="playing"; $("inp").disabled=false; $("go").disabled=false; $("inp").focus(); startClock(lv.secs);
-    if(innerWidth<900) $("dialcol").scrollIntoView({block:"start",behavior:"smooth"});
   });
 }
 function endRound(){
