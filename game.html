@@ -584,15 +584,28 @@ function playSong(name, autoplay){
 function stopSong(){ try{ spCtl && spCtl.pause(); }catch(e){} spCtl=null; }
 function saveBoxHTML(){
   if(!(st.score>0)) return "";
-  return `<div id="saveBox"><label for="pname" style="display:block;margin-top:18px;font-weight:700">Put your name on the leaderboard</label>
+  return `<div id="saveBox"><p class="bigsub" style="margin-top:18px">Checking the leaderboard…</p></div>`;
+}
+// Did this score make the top 3? Uses the live board, or the last copy saved on this device. If neither loads, let them save.
+const MIN_BOARD = 30;
+async function madeBoard(score){
+  if(!(score>=MIN_BOARD)) return false;
+  let rows=null;
+  try{ rows=(await getBoard()).map(x=>({n:x.n,s:+x.s})); }catch(e){ try{ rows=JSON.parse(localStorage.getItem("dialtone-board-cache")||"null"); }catch(e2){} }
+  if(!Array.isArray(rows)) return true;
+  rows=rows.filter(r=>r && cleanName(r.n) && !/^tester\b/i.test(String(r.n).trim())).sort((a,b)=>b.s-a.s);
+  return rows.length<3 || score>rows[2].s;
+}
+function nameBoxHTML(){
+  return `<label for="pname" style="display:block;margin-top:18px;font-weight:700">You made the Top 3! Add your name to the leaderboard</label>
    <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="saveBtn"><i class="fa-solid fa-trophy"></i> Save my score</button></div>
-   <p class="namemsg" id="namemsg" role="alert"></p></div>`;
+   <p class="namemsg" id="namemsg" role="alert"></p>`;
 }
 function wireSave(){
   if(!$("saveBtn")) return;
   const save=()=>{ const raw=$("pname").value.trim(), nm=cleanName(raw);
     if(!nm){ $("namemsg").textContent = raw ? "Pick a different name. Keep it clean, this board is public." : "Type your name first."; $("pname").focus(); return; }
-    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> Your score is in. The top 3 make the board.</p>`; saveScore(); };
+    st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> You're on the leaderboard.</p>`; saveScore(); };
   $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
 }
 const SHARE_URL="https://www.channelednz.com/game";
@@ -617,18 +630,26 @@ function followHTML(){
    <div class="fl">${L.map(([i,t,u])=>`<a href="${u}" ${u.startsWith("http")?'target="_blank" rel="noopener"':""}><i class="${i}"></i> ${t}</a>`).join("")}</div></div>`;
 }
 function endSongs(){
-  stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; banner("Champion!", st.score+" points"); chime();
+  stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; chime();
   $("panel").hidden=false; $("play").hidden=true;
   const song=st.songsFound[0];
-  $("panel").innerHTML=`<h2>Top of the charts!</h2><p>${song?`You know your Channeled! Here's <b>${esc(song)}</b>:`:"Time's up! Here's a Channeled song to get you started:"}</p>
+  $("panel").innerHTML=`<h2 id="endH">Final score: ${st.score}</h2>
+   ${saveBoxHTML()}
+   <p>${song?`You know your Channeled! Here's <b>${esc(song)}</b>:`:"No Channeled song this time. Here's our new single, <b>Come Home</b>:"}</p>
    <div class="nowplaying"><div id="songPlayer"></div></div>
    <table class="sc"><tr><td>Channeled song</td><td>${song?esc(song)+" (+"+SONG_ROUND.pts+")":"None this time"}</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
-   ${saveBoxHTML()}
    <div class="actions"><button class="btn" id="next">Play again</button></div>
    ${shareHTML()}
    ${followHTML()}`;
-  wireSave(); wireShare(); playSong(song, !!song);
-  $("next").onclick=()=>{ stopSong(); resetGame(true); }; setTimeout(()=>$("pname")&&$("pname").focus(),300);
+  wireShare(); playSong(song, true);   // their song if they named one, otherwise Come Home
+  $("next").onclick=()=>{ stopSong(); resetGame(true); };
+  const box=$("saveBox"); if(!box){ $("endH").textContent="Better luck next time!"; return; }
+  const score=st.score;
+  madeBoard(score).then(ok=>{
+    if(!$("saveBox") || st.score!==score || st.state!=="done") return;
+    if(ok){ banner("Top 3!", score+" points"); $("endH").textContent="You made the leaderboard!"; box.innerHTML=nameBoxHTML(); wireSave(); setTimeout(()=>$("pname")&&$("pname").focus(),300); }
+    else { banner("Better luck next time", score+" points"); $("endH").textContent="Better luck next time!"; box.innerHTML=`<p class="bigsub" style="margin-top:8px">${score} points didn't make the Top 3 this time. Have another go!</p>`; }
+  });
 }
 
 /* ---------- start / rules / reset ---------- */
