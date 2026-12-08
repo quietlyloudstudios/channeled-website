@@ -174,6 +174,19 @@ table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-c
 .banner{background:rgb(15 13 18 / .82);border:1px solid var(--line);border-radius:22px;padding:18px 34px;box-shadow:0 20px 60px rgb(0 0 0 / .6)}
 .banner b{display:block;font-family:var(--disp);font-stretch:125%;font-weight:900;font-size:clamp(34px,6vw,64px);color:#fff;text-shadow:0 0 30px rgb(233 47 45 / .9),0 4px 20px #000;text-transform:uppercase;white-space:nowrap}
 .banner span{display:block;font-weight:700;margin-top:6px;text-shadow:0 2px 10px #000}
+/* results row: Top 3 + Channel Surf playlist side by side */
+.after{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start;margin:10px 0 50px}
+.after .board{margin:0}
+.board .reward{display:flex;gap:10px;align-items:center;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:rgb(30 215 96 / .08);border:1px solid rgb(30 215 96 / .25);font-size:14px;font-weight:600}
+.board .reward i{color:#1ed760;font-size:18px}
+.fame{scroll-margin-top:84px;padding:clamp(20px,3vw,30px);border-radius:22px;border:1px solid rgb(30 215 96 / .35);background:radial-gradient(120% 90% at 0% 0%,rgb(30 215 96 / .16),transparent 55%),radial-gradient(100% 80% at 100% 100%,rgb(233 47 45 / .12),transparent 60%),var(--bg2)}
+.fame .kick{display:inline-flex;gap:8px;align-items:center;color:#ffd166;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.fame h2{font-size:clamp(22px,3vw,30px);margin:6px 0 6px}
+.fame p{color:var(--mute);margin:0 0 16px;font-size:15px;line-height:1.5}
+.fame-player iframe{width:100%;height:352px;border:0;border-radius:14px;display:block}
+.fame #fameGo{margin-top:14px}
+.iconbtn.sp:hover{color:#1ed760;border-color:#1ed760}
+@media (max-width:900px){.after{grid-template-columns:1fr}}
 /* leaderboard */
 .board{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,30px);margin:10px 0 50px}
 .board .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -221,13 +234,14 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
  <a class="brand" href="index.html"><img src="media/logo-emblem.png" alt=""> Channeled</a>
  <div class="tools">
   <button class="iconbtn" id="rulesBtn" aria-label="How to play" title="How to play"><i class="fa-solid fa-circle-question"></i></button>
+  <a class="iconbtn sp" id="playlistBtn" href="#famesec" aria-label="Channel Surf playlist" title="Channel Surf playlist" hidden><i class="fa-brands fa-spotify"></i></a>
   <button class="iconbtn" id="soundBtn" aria-label="Sound on" title="Sound"><i class="fa-solid fa-volume-high"></i></button>
   <a class="btn sm" href="index.html" aria-label="Back to the site"><i class="fa-solid fa-arrow-left"></i> <span>Back to the site</span></a>
  </div>
 </header>
 
 <div class="wrap">
- <div class="title"><h1><img class="logo" src="game/channel-surf-logo.png?v=2" alt="Channel Surf" width="900" height="405"></h1><p>Spin the dial. Name as many bands or artists as you can before the clock runs out.</p></div>
+ <div class="title"><h1><img class="logo" src="game/channel-surf-logo.png?v=2" alt="Channel Surf" width="900" height="405" onerror="this.outerHTML='Channel <span>Surf</span>'"></h1><p>Spin the dial. Name as many bands or artists as you can before the clock runs out.</p></div>
 
  <main class="stage">
   <section class="dialcol" id="dialcol" aria-label="The dial">
@@ -273,11 +287,22 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
   </section>
  </main>
 
- <section class="board" id="boardsec" aria-label="Leaderboard">
-  <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Top 3</h2></div>
-  <p class="note" id="boardNote">Play a game and save your score. The top 3 make the board.</p>
-  <ol id="board"></ol>
- </section>
+ <div class="after">
+  <section class="board" id="boardsec" aria-label="Leaderboard">
+   <div class="bh"><h2><i class="fa-solid fa-trophy" style="color:#ffd166"></i> Top 3</h2></div>
+   <p class="note" id="boardNote">Play a game and save your score. The top 3 make the board.</p>
+   <ol id="board"></ol>
+   <p class="reward"><i class="fa-brands fa-spotify"></i> Top 3 players add a song to the Channel Surf playlist.</p>
+  </section>
+
+  <section class="fame" id="famesec" aria-label="The Channel Surf playlist" hidden>
+   <span class="kick"><i class="fa-solid fa-crown"></i> Champions only</span>
+   <h2>The Channel Surf playlist</h2>
+   <p>Every song here was picked by a Top 3 player. Make the board and your pick joins them, for everyone to hear.</p>
+   <div class="fame-player" id="famePlayer"></div>
+   <a class="btn hot sm" id="fameGo" href="#"><i class="fa-solid fa-play"></i> Play for a spot</a>
+  </section>
+ </div>
 </div>
 
 <section class="listen" aria-label="Listen to Channeled">
@@ -765,6 +790,13 @@ $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
 let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); const sc=findSecret(typed); if(sc) secret(sc); } });
 
+// Channel Surf playlist player (built from CONFIG.playlistUrl; hidden if that's empty)
+(()=>{ const m=String(CONFIG.playlistUrl||"").match(/playlist[/:]([A-Za-z0-9]{22})/); if(!m) return;
+  $("famePlayer").innerHTML=`<iframe title="Channel Surf playlist on Spotify" src="https://open.spotify.com/embed/playlist/${m[1]}?utm_source=generator&theme=0" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+  $("famesec").hidden=false; $("playlistBtn").hidden=false;
+  $("playlistBtn").onclick=e=>{ e.preventDefault(); $("famesec").scrollIntoView({behavior:"smooth",block:"start"}); };
+  $("fameGo").onclick=e=>{ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); if(st.state==="start"&&$("start")) $("start").focus({preventScroll:true}); };
+})();
 soundUI(); hud(); showStart();
 try{ const c=JSON.parse(localStorage.getItem("dialtone-board-cache")||"null"); if(Array.isArray(c)) renderBoardLocal(c,"Play a game and save your score. The top 3 make the board."); else $("boardNote").textContent="Loading the leaderboard…"; }catch(e){}
 loadBoard();
