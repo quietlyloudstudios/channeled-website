@@ -279,7 +279,6 @@ const CONFIG = {
 // Any letter can come up. Hard letters are bonus rounds: double or triple points.
 const LEVELS = [ {secs:30}, {secs:30}, {secs:30} ];
 const EASY = "SBMTCPDRGLHFKA", BONUS2 = "ENWJOI", BONUS3 = "ZYUVQX";
-const BONUS_CHANCE = 0.4;   // rounds 2 and 3; round 1 is always an easy letter
 const SONG_ROUND = {secs:30, pts:300, need:1};   // then name a Channeled song, and it plays
 // Every Channeled song (from Spotify). Brackets and "Extended" are ignored when matching.
 const SONGS = ["Come Home","Prophets and Media","Bring It Back","Deeper","Just Say It!","Slow But Steady","Open Up","Your Way","No More","When We're Gone","After We're Gone","The Storm","Savage Dream","Angel","The End","Channeled","Remember","If I Had A DeLorean","The Taste Of Blood","After","Beyond The Realm Of Being","Maverick","Again","Good Love","Interpretation","In The Interest Of The Quantum Realm","Perception","Way Beyond The Realm Of Being","I Heard Her Sing","I Can't Quite Put My Finger On It","On The Flipside","A Conversation With You","When You Just Can't Turn The Volume Down","The Gap Between Thoughts","Is That Glass?","Isolation","Where Did It All Go Wrong?","In Some Other Universe","Just A Minute, Please","Inside The Light","Yeah, I Figured","Stuck In Reverse","Out Into The Wild","It's Possible","Build It Up","My Song For You","Focused","The Explorer","Young Adult","Jayrilla"];
@@ -370,19 +369,28 @@ const L = () => LEVELS[st.level-1];
 const ptsFor = a => a.key.length*PTS_PER_LETTER*(st.mult||1);
 
 /* ---------- picking a round ---------- */
+// Recently used letters and genres are remembered on this device, so every game feels different.
+const recent = (k,n) => { try{ return JSON.parse(localStorage.getItem(k)||"[]").slice(-n); }catch(e){ return []; } };
+const remember = (k,v,n) => { try{ const r=recent(k,n); r.push(v); localStorage.setItem(k,JSON.stringify(r.slice(-n))); }catch(e){} };
+function weightedPick(items){ const t=items.reduce((s,x)=>s+x.w,0); let r=Math.random()*t; for(const x of items){ r-=x.w; if(r<=0) return x; } return items[items.length-1]; }
 function pickRound(){
-  let set = EASY;
-  if(st.level>1 && Math.random()<BONUS_CHANCE) set = Math.random()<0.5 ? BONUS2 : BONUS3;
-  let best=null;
-  for(const letter of shuffle(set.split("")).filter(l=>!st.used.has(l))){
-    const pool = ACTS.filter(a=>a.letters.includes(letter.toLowerCase()));
-    if(pool.length>=20){ best={letter,pool}; break; }
-    if(!best || pool.length>best.pool.length) best={letter,pool};
-  }
-  st.letter=best.letter; st.used.add(best.letter); st.answers=best.pool; st.aset=new Set(best.pool.map(a=>a.key));
+  // Any letter can come up. Common letters are most likely, hard (bonus) letters less so. Round 1 never gets a x3 letter.
+  const weight = l => EASY.includes(l) ? 3 : BONUS2.includes(l) ? 1.6 : BONUS3.includes(l) ? (st.level>1 ? 0.9 : 0) : 1;
+  const ALL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const pools = {}; const poolFor = l => pools[l] || (pools[l] = ACTS.filter(a=>a.letters.includes(l.toLowerCase())));
+  const recentL = recent("cs-recent-letters",12);
+  let cands = ALL.filter(l=>weight(l)>0 && !st.used.has(l) && !recentL.includes(l) && poolFor(l).length>=20);
+  if(!cands.length) cands = ALL.filter(l=>weight(l)>0 && !st.used.has(l) && poolFor(l).length>=20);
+  const letter = weightedPick(cands.map(l=>({l,w:weight(l)}))).l;
+  const pool = poolFor(letter);
+  st.letter=letter; st.used.add(letter); remember("cs-recent-letters",letter,12); st.answers=pool; st.aset=new Set(pool.map(a=>a.key));
   st.mult = BONUS3.includes(st.letter) ? 3 : BONUS2.includes(st.letter) ? 2 : 1;
+  const recentG = recent("cs-recent-genres",5);
   const okG = WHEEL.map((w,i)=>({i,n:st.answers.filter(a=>a.g&w.mask).length})).filter(x=>x.n>=8);
-  st.genre = okG.length ? okG[Math.floor(Math.random()*okG.length)].i : Math.floor(Math.random()*WHEEL.length);
+  const freshG = okG.filter(x=>!recentG.includes(x.i));
+  const gl = freshG.length ? freshG : okG;
+  st.genre = gl.length ? gl[Math.floor(Math.random()*gl.length)].i : Math.floor(Math.random()*WHEEL.length);
+  remember("cs-recent-genres",st.genre,5);
 }
 
 /* ---------- rendering ---------- */
