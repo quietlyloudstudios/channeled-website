@@ -337,7 +337,11 @@ const CONFIG = {
   secretUrl: "https://www.youtube.com/watch?v=9HCQ6FGBvCw",
   // Typing "penelope" opens the old word game. Both secrets open in a new tab.
   secrets: { wearechanneled:["https://www.youtube.com/watch?v=9HCQ6FGBvCw","the video"], penelope:["penelope.html","the word game"] },
-  spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"
+  spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j",
+  // One game a day on each device (resets at midnight NZ time). false = unlimited games, handy for testing.
+  oncePerDay: true,
+  // List of real first names for the leaderboard.
+  namesUrl: "game/names.txt"
 };
 // 3 rounds. Name as many bands or artists as you can in 30 seconds.
 // Any letter can come up. Hard letters are bonus rounds: double or triple points.
@@ -480,9 +484,11 @@ const BAD_BAND = "channeled channelled chaneled channled chanelled chanled".spli
 // No world leaders, dictators or terrorists. NO_IN is caught anywhere in a name; NO_WORD only as a whole word.
 const NO_IN = ("hitler adolfh mussolini himmler goebbels polpot maozedong saddam gaddafi qaddafi kimjong jinping netanyahu zelensk khamenei khomeini lukashenko erdogan pinochet borisjohnson kingcharles mugabe idiamin milosevic karadzic mladic " +
   "trump obama ardern hipkins luxon albanese starmer sunak macron " +
+  "epstein epstien epsteen epstine epstain epsten ghislaine weinstein jimmysavile tedbundy dahmer johnwaynegacy charlesmanson andrewtate diddyparty babyoil " +
   "osama binladen bladen alqaeda alqaida taliban hezbollah baghdadi zarqawi breivik mcveigh unabomber kaczynski jihad kkk kukluxklan").split(" ");
 const NO_WORD = ("putin vladimirputin stalin josefstalin biden joebiden tarrant brentontarrant nazi nazis isis isil hamas assad modi mao president primeminister dictator terrorist terror bomber suks sukks sukz suxx sucs succs suck sux " +
-  "awful horrible flop flops garbo mid worst trash meh").split(" ");
+  "awful horrible flop flops garbo mid worst trash meh " +
+  "rkelly diddy pdiddy bundy gacy manson jeffreye jefferye jeffrye jeffe jeffepstein").split(" ");
 const NO_OK = ["trumpet","rasputin","nazir","atwater","fuchs","thorny","bonner","hemminger","ignazio","sheila"];   // real words that contain a blocked name
 
 // Extra rude words from an open list in 7 languages (checked against 27,000 real names so normal names still work).
@@ -511,6 +517,34 @@ function isBadName(raw){
 }
 // Only plain letters (accents and macrons fine), numbers, spaces and . ' _ - are allowed. Look-alike letters from other alphabets are removed.
 const cleanName = n => { const raw=String(n||"").normalize("NFKC"); n=raw.replace(/[^\p{Script=Latin}\p{N} .'_-]/gu,"").replace(/\s+/g," ").trim().slice(0,16); if(n.replace(/\s/g,"").length < raw.replace(/\s/g,"").length) return ""; return (!n||n.length<2||isBadName(n)) ? "" : n; };
+// Real names only: a real first name plus the first letter of the last name, like "Aroha T".
+// First names are checked against game/names.txt (about 48,000 first names: NZ birth registrations, plus US and world lists).
+const nameKey = s => String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const capName = w => w.split(/([-'])/).map(p => (!p || p==="-" || p==="'") ? p : p[0].toUpperCase() + ((p===p.toLowerCase() || p===p.toUpperCase()) ? p.slice(1).toLowerCase() : p.slice(1))).join("");
+const realFirst = (words, set) => { const all = nameKey(words.join("")); return !!all && (set.has(all) || words.every(w => w.split(/[-']/).filter(Boolean).every(p => set.has(nameKey(p))))); };
+// Turns "aroha tamihana" or "Aroha T." into "Aroha T". Gives {name} or {error}. With no name list (set = null) it only checks the shape.
+function shapeName(raw, set){
+  const w = String(raw||"").normalize("NFKC").replace(/[.,_]/g," ").trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return { error: "Type your name first." };
+  if (w.length < 2) return { error: 'Add the first letter of your last name, like "Aroha T".' };
+  const first = w.slice(0, -1), initial = nameKey(w[w.length-1]).charAt(0);
+  if (!initial) return { error: 'Add the first letter of your last name, like "Aroha T".' };
+  if (first.some(x => !/^[\p{Script=Latin}'-]+$/u.test(x))) return { error: "Use letters only in your first name." };
+  if (set && !realFirst(first, set)) return { error: "Use your real first name, plus the first letter of your last name." };
+  const name = first.map(capName).join(" ") + " " + initial.toUpperCase();
+  if (name.length > 16) return { error: "That's a bit long. Try a shorter version of your first name." };
+  if (cleanName(name) !== name) return { error: "Pick a different name. Keep it clean, this board is public." };
+  return { name };
+}
+let NAMESET=null, namesP=null;
+function loadNames(){ if(NAMESET) return Promise.resolve(NAMESET);
+  return namesP || (namesP = fetch(CONFIG.namesUrl).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>(NAMESET=new Set(t.split(/\s+/).filter(Boolean)))).catch(()=>{ namesP=null; return null; })); }
+/* ---------- one game a day (counted on this device, resets at midnight NZ time) ---------- */
+const nzDay = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Pacific/Auckland"}).format(new Date());
+function playedToday(){ if(!CONFIG.oncePerDay) return null; try{ const p=JSON.parse(localStorage.getItem("channelsurf-played")||"null"); return p && p.d===nzDay() ? p : null; }catch(e){ return null; } }
+function markPlayed(score){ try{ localStorage.setItem("channelsurf-played",JSON.stringify({d:nzDay(),s:score||0})); }catch(e){} }
+function waitText(){ const t=new Intl.DateTimeFormat("en-GB",{timeZone:"Pacific/Auckland",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()), g=k=>+t.find(x=>x.type===k).value;
+  const m=Math.max(1,(24-g("hour"))*60-g("minute")), h=Math.floor(m/60); return h ? `${h}h ${m%60}m` : `${m} min`; }
 function localBoard(){ try{ return JSON.parse(localStorage.getItem("dialedin-board")||"[]"); }catch(e){ return []; } }
 // Read the board. Try a normal request first; if the browser blocks it (Safari can), load it as a script instead.
 async function getBoard(){
@@ -709,13 +743,17 @@ async function madeBoard(score){
 }
 function nameBoxHTML(){
   return `<label for="pname" style="display:block;margin-top:18px;font-weight:700">You made the Top 3! Add your name to the leaderboard</label>
-   <div class="startrow"><input id="pname" class="name" maxlength="16" value="${esc(st.name)}" autocomplete="off" placeholder="Your name"><button class="btn hot" id="saveBtn"><i class="fa-solid fa-trophy"></i> Save my score</button></div>
+   <p class="bigsub" style="margin-top:4px">Your first name and the first letter of your last name, like <b>Aroha T</b>.</p>
+   <div class="startrow"><input id="pname" class="name" maxlength="30" value="${esc(st.name)}" autocomplete="given-name" placeholder="e.g. Aroha T"><button class="btn hot" id="saveBtn"><i class="fa-solid fa-trophy"></i> Save my score</button></div>
    <p class="namemsg" id="namemsg" role="alert"></p>`;
 }
 function wireSave(){
   if(!$("saveBtn")) return;
-  const save=()=>{ const raw=$("pname").value.trim(), nm=cleanName(raw);
-    if(!nm){ $("namemsg").textContent = raw ? "Pick a different name. Keep it clean, this board is public." : "Type your name first."; $("pname").focus(); return; }
+  let busy=false;
+  const save=async()=>{ if(busy) return; busy=true; $("saveBtn").disabled=true; $("namemsg").textContent="";
+    const raw=$("pname").value.trim(), r=shapeName(raw, await loadNames()); busy=false; $("saveBtn").disabled=false;
+    if(r.error){ $("namemsg").textContent=r.error; $("pname").focus(); return; }
+    const nm=r.name; $("pname").value=nm;
     st.name=nm; try{localStorage.setItem("dialedin-name",nm)}catch(e){} const sc=st.score; $("saveBox").innerHTML=`<p style="margin-top:16px"><b>Saved!</b> You're on the leaderboard.</p>`+(CONFIG.playlistUrl&&CONFIG.boardUrl?pickHTML():""); saveScore(); if($("pick")) wirePick(nm, sc); };
   $("saveBtn").onclick=save; $("pname").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
 }
@@ -742,6 +780,7 @@ function followHTML(){
 }
 function endSongs(){
   stopClock(); st.state="done"; st.finished=true; $("inp").placeholder="Type a band or artist"; chime();
+  if(CONFIG.oncePerDay) markPlayed(st.score);
   $("panel").hidden=false; $("play").hidden=true;
   const song=st.songsFound[0];
   $("panel").innerHTML=`<h2 id="endH">Final score: ${st.score}</h2>
@@ -749,17 +788,17 @@ function endSongs(){
    <p>${song?`You know your Channeled! Here's <b>${esc(song)}</b>:`:"No Channeled song this time. Here's our new single, <b>Come Home</b>:"}</p>
    <div class="nowplaying"><div id="songPlayer"></div></div>
    <table class="sc"><tr><td>Channeled song</td><td>${song?esc(song)+" (+"+SONG_ROUND.pts+")":"None this time"}</td></tr><tr><td>Final score</td><td>${st.score}</td></tr></table>
-   <div class="actions"><button class="btn" id="next">Play again</button></div>
+   ${CONFIG.oncePerDay?`<p class="bigsub" style="margin-top:14px">That's your game for today. Come back tomorrow for another go!</p>`:`<div class="actions"><button class="btn" id="next">Play again</button></div>`}
    ${shareHTML()}
    ${followHTML()}`;
   wireShare(); playSong(song, true);   // their song if they named one, otherwise Come Home
-  $("next").onclick=()=>{ stopSong(); resetGame(true); };
+  if($("next")) $("next").onclick=()=>{ stopSong(); resetGame(true); };
   const box=$("saveBox"); if(!box){ $("endH").textContent="Better luck next time!"; return; }
   const score=st.score;
   madeBoard(score).then(ok=>{
     if(!$("saveBox") || st.score!==score || st.state!=="done") return;
     if(ok){ banner("Top 3!", score+" points"); $("endH").textContent="You made the leaderboard!"; box.innerHTML=nameBoxHTML(); wireSave(); setTimeout(()=>$("pname")&&$("pname").focus(),300); }
-    else { banner("Better luck next time", score+" points"); $("endH").textContent="Better luck next time!"; box.innerHTML=`<p class="bigsub" style="margin-top:8px">${score} points didn't make the Top 3 this time. Have another go!</p>`; }
+    else { banner("Better luck next time", score+" points"); $("endH").textContent="Better luck next time!"; box.innerHTML=`<p class="bigsub" style="margin-top:8px">${score} points didn't make the Top 3 this time. ${CONFIG.oncePerDay?"Try again tomorrow!":"Have another go!"}</p>`; }
   });
 }
 
@@ -779,18 +818,25 @@ function rulesHTML(){
    <li>Longer names score more. Small typos are fine.</li>
    <li>The inner ring picks a <b>genre</b>. Answers from that genre get <b>+${GENRE_BONUS} bonus</b> points.</li>
    <li>Hard letter like Z or Q? <b>Bonus round</b>: double or triple points.</li>
-   <li>After ${LEVELS.length} rounds, name a <b>Channeled</b> song. Get it right and it plays!</li></ol></div>`;
+   <li>After ${LEVELS.length} rounds, name a <b>Channeled</b> song. Get it right and it plays!</li>${CONFIG.oncePerDay?"<li>You get <b>one game a day</b>. A new game opens at midnight.</li>":""}</ol></div>`;
 }
+let waitTimer=0;
 function showStart(){
   document.body.classList.remove("playing");
-  $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then name a Channeled song.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${prizeHTML()}<details class="rulesfold"><summary><i class="fa-solid fa-circle-question"></i> How to play</summary>${rulesHTML()}</details>`;
-  $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); loadSpotifyApi(); st.level=1; startLevel(); };
+  $("play").hidden=true; $("panel").hidden=false; clearInterval(waitTimer);
+  const done=playedToday();
+  if(done){
+    $("panel").innerHTML=`<p class="bigask">You've had today's game.</p><p class="bigsub">${done.s>0?`You scored <b>${done.s}</b>. `:""}One game a day. Your next game is in <b id="waitT">${waitText()}</b>.</p>${prizeHTML()}<details class="rulesfold"><summary><i class="fa-solid fa-circle-question"></i> How to play</summary>${rulesHTML()}</details>`;
+    waitTimer=setInterval(()=>{ if(st.state!=="start") return clearInterval(waitTimer); if(!playedToday()) return showStart(); if($("waitT")) $("waitT").textContent=waitText(); },30000);
+    return;
+  }
+  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then name a Channeled song.${CONFIG.oncePerDay?" One game a day.":""}</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${prizeHTML()}<details class="rulesfold"><summary><i class="fa-solid fa-circle-question"></i> How to play</summary>${rulesHTML()}</details>`;
+  $("start").onclick=()=>{ if(playedToday()) return showStart(); if(CONFIG.oncePerDay) markPlayed(0); st.cleared=[]; st.finished=false; st.saved=false; audio(); loadSpotifyApi(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
   stopClock(); Object.assign(st,{level:0,score:0,lscore:0,found:[],fset:new Set(),used:new Set(),state:"start",songMode:false,songsFound:[],cleared:[],finished:false,saved:false});
   $("timebar").style.strokeDashoffset=0; $("time").textContent="--"; say(""); hud();
-  if(straightIn===true){ st.level=1; startLevel(); } else showStart();
+  if(straightIn===true && !playedToday()){ st.level=1; startLevel(); } else showStart();
 }
 let rulesOpen=false;
 $("rulesBtn").onclick=()=>{
