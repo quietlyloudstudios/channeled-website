@@ -291,6 +291,8 @@ const CONFIG = {
   boardKey: "dialedin-7Kq2vX9m",
   // Typing "wearechanneled" at any time sends the player here. Empty = shows a "secret found" message instead.
   secretUrl: "https://www.youtube.com/watch?v=9HCQ6FGBvCw",
+  // Typing "penelope" opens the old word game. Both secrets open in a new tab.
+  secrets: { wearechanneled:["https://www.youtube.com/watch?v=9HCQ6FGBvCw","the video"], penelope:["penelope.html","the word game"] },
   spotify: "https://open.spotify.com/artist/4L7RfZYWsyB083QpyRBo3j"
 };
 // 3 rounds. Name as many bands or artists as you can in 30 seconds.
@@ -501,13 +503,29 @@ function startClock(secs){ st.end=performance.now()+secs*1000; st.sec=-1; clearI
 function stopClock(){ clearInterval(st.timer); $("dialcol").classList.remove("low"); $("inp").disabled=true; $("go").disabled=true; $("inp").blur(); }
 
 /* ---------- answering ---------- */
-function secret(){ stopClock(); st.state="secret"; if(CONFIG.secretUrl){ location.href=CONFIG.secretUrl; return; } banner("You found it","We are Channeled"); $("panel").hidden=false; $("panel").innerHTML=`<h2>You found the secret</h2><p>Something special is coming here soon. Keep it to yourself.</p><div class="actions"><button class="btn hot" id="again">Play Channel Surf</button></div>`; $("again").onclick=resetGame; }
+// Open a secret in a new tab and pause this game. If the browser blocks the new tab, show a button for it.
+function findSecret(t){ t=norm(t); return Object.keys(CONFIG.secrets||{}).find(k=>t.includes(k)); }
+function secret(code){
+  const [url,what]=CONFIG.secrets[code]; $("inp").value=""; typed="";
+  let w=null; try{ w=window.open(url,"_blank"); if(w) w.opener=null; }catch(e){}
+  const link=`<a class="btn hot" href="${url}" target="_blank" rel="noopener">Open ${what}</a>`;
+  if(st.state==="playing"){   // pause the round while they look
+    const now=performance.now(); st.paused=st.end-now; clearInterval(st.timer); st.state="paused"; $("inp").disabled=true;
+    $("panel").hidden=false;
+    $("panel").innerHTML=`<h2>You found a secret!</h2><p>${w?`We opened ${what} in a new tab. Your game is paused.`:`Tap below to open ${what} in a new tab. Your game is paused.`}</p>
+     <div class="actions">${w?"":link}<button class="btn" id="resume">Back to the game</button></div>`;
+    $("resume").onclick=()=>{ const n=performance.now(); st.state="playing"; st.end=n+st.paused; $("panel").hidden=true; $("inp").disabled=false; $("inp").focus(); clearInterval(st.timer); st.timer=setInterval(tick100,100); };
+    return;
+  }
+  if(!w){ let t=$("secretToast"); if(!t){ t=document.createElement("div"); t.id="secretToast"; t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 40px rgb(0 0 0 / .5)"; document.body.appendChild(t); }
+    t.innerHTML=`<b>You found a secret!</b>${link}<button class="btn sm" aria-label="Close">✕</button>`; t.querySelector("button").onclick=()=>t.remove(); }
+}
 function wrong(text){ buzz(); say(text,"bad"); }
 function submit(){
   if(st.state!=="playing") return;
   const raw=$("inp").value.trim(); $("inp").value=""; if(!raw) return;
   const key=norm(raw); if(!key) return;
-  if(key.includes("wearechanneled")) return secret();
+  const sc=findSecret(raw); if(sc) return secret(sc);
   if(st.songMode) return submitSong(key);
   const want=st.letter.toLowerCase();
   let a = BYKEY.get(key);
@@ -685,10 +703,10 @@ $("rulesBtn").onclick=()=>{
 const soundUI=()=>{ $("soundBtn").innerHTML=`<i class="fa-solid ${st.muted?"fa-volume-xmark":"fa-volume-high"}"></i>`; $("soundBtn").setAttribute("aria-label",st.muted?"Sound off":"Sound on"); };
 $("soundBtn").onclick=()=>{ st.muted=!st.muted; try{localStorage.setItem("dialedin-mute",st.muted?"1":"0")}catch(e){} audio(); soundUI(); };
 $("inp").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
-$("inp").addEventListener("input",e=>{ if(norm(e.target.value).includes("wearechanneled")) secret(); });
+$("inp").addEventListener("input",e=>{ const sc=findSecret(e.target.value); if(sc) secret(sc); });
 $("go").onclick=()=>{ submit(); if(st.state==="playing") $("inp").focus(); };
 // the secret also works when typed anywhere on the page
-let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); if(typed.endsWith("wearechanneled")) secret(); } });
+let typed=""; document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-20); const sc=findSecret(typed); if(sc) secret(sc); } });
 
 soundUI(); hud(); showStart();
 try{ const c=JSON.parse(localStorage.getItem("dialtone-board-cache")||"null"); if(Array.isArray(c)) renderBoardLocal(c,"Play a game and save your score. The top 3 make the board."); else $("boardNote").textContent="Loading the leaderboard…"; }catch(e){}
