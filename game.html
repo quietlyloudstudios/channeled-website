@@ -40,10 +40,10 @@ button{font:inherit;color:inherit}
 .iconbtn:hover{color:var(--ink);border-color:var(--ink)}
 /* layout */
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-.title{text-align:center;padding:28px 0 6px}
+.title{text-align:center;padding:16px 0 4px}
 .title h1{font-size:clamp(40px,7vw,78px);text-transform:uppercase}
 .title h1 span{color:var(--hot)}
-.title h1 .logo{display:block;margin:0 auto;width:min(520px,86vw);height:auto}
+.title h1 .logo{display:block;margin:0 auto;width:min(520px,86vw,calc(22svh * 2.22));height:auto}
 .title p{color:var(--mute);margin:8px 0 0}
 .stage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding:24px 0 40px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}.dialcol{max-width:380px;margin:0 auto;width:100%}}
@@ -174,6 +174,17 @@ table.sc td{padding:8px 0;border-bottom:1px solid var(--line)}table.sc td:last-c
 .banner{background:rgb(15 13 18 / .82);border:1px solid var(--line);border-radius:22px;padding:18px 34px;box-shadow:0 20px 60px rgb(0 0 0 / .6)}
 .banner b{display:block;font-family:var(--disp);font-stretch:125%;font-weight:900;font-size:clamp(34px,6vw,64px);color:#fff;text-shadow:0 0 30px rgb(233 47 45 / .9),0 4px 20px #000;text-transform:uppercase;white-space:nowrap}
 .banner span{display:block;font-weight:700;margin-top:6px;text-shadow:0 2px 10px #000}
+/* start screen: Top 3 prize + playlist player, rules folded away */
+.prize{margin-top:18px;padding:14px;border-radius:16px;border:1px solid rgb(30 215 96 / .35);background:radial-gradient(120% 120% at 0% 0%,rgb(30 215 96 / .14),transparent 60%),var(--bg)}
+.prize .prize-t{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--mute)}
+.prize .prize-t b{color:var(--ink)}
+.prize .kick{display:flex;gap:8px;align-items:center;color:#ffd166;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.prize iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
+.rulesfold{margin-top:14px}
+.rulesfold summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;list-style:none;display:inline-flex;gap:8px;align-items:center}
+.rulesfold summary::-webkit-details-marker{display:none}
+.rulesfold summary:hover,.rulesfold[open] summary{color:var(--ink)}
+.rulesfold .howto h3{display:none}.rulesfold .howto{margin-top:10px}
 /* results row: Top 3 + Channel Surf playlist side by side */
 .after{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start;margin:10px 0 50px}
 .after .board{margin:0}
@@ -753,6 +764,13 @@ function endSongs(){
 }
 
 /* ---------- start / rules / reset ---------- */
+// Top 3 prize on the start screen: what you can win, plus the playlist to listen to right away
+function playlistId(){ const m=String(CONFIG.playlistUrl||"").match(/playlist[/:]([A-Za-z0-9]{22})/); return m?m[1]:""; }
+function prizeHTML(){
+  const id=playlistId(); if(!id) return "";
+  return `<div class="prize"><p class="prize-t"><span class="kick"><i class="fa-solid fa-crown"></i> Top 3 prize</span><b>Make the Top 3 and add your song to our Spotify playlist.</b> Have a listen to what the champions picked:</p>
+   <iframe title="Channel Surf playlist on Spotify" src="https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>`;
+}
 function rulesHTML(){
   return `<div class="howto"><h3>How to play</h3><ol>
    <li>Press <b>Start</b>. The dial lands on a letter.</li>
@@ -766,7 +784,7 @@ function rulesHTML(){
 function showStart(){
   document.body.classList.remove("playing");
   $("play").hidden=true; $("panel").hidden=false;
-  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then name a Channeled song.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${rulesHTML()}`;
+  $("panel").innerHTML=`<p class="bigask">Name as many <b>bands &amp; artists</b> as you can starting with the letter on the dial.</p><p class="bigsub">${LEVELS[0].secs} seconds a round. ${LEVELS.length} rounds. Then name a Channeled song.</p><div class="actions" style="margin-top:14px"><button class="btn hot big" id="start"><i class="fa-solid fa-play"></i> Start</button></div>${prizeHTML()}<details class="rulesfold"><summary><i class="fa-solid fa-circle-question"></i> How to play</summary>${rulesHTML()}</details>`;
   $("start").onclick=()=>{ st.cleared=[]; st.finished=false; st.saved=false; audio(); loadSpotifyApi(); st.level=1; startLevel(); };
 }
 function resetGame(straightIn){
@@ -780,7 +798,7 @@ $("rulesBtn").onclick=()=>{
     const now=performance.now(); st.paused=st.end-now; clearInterval(st.timer); st.state="paused"; $("inp").disabled=true;
     $("panel").hidden=false; $("panel").innerHTML=`<h2>Paused</h2>${rulesHTML()}<div class="actions"><button class="btn hot" id="resume">Back to the game</button></div>`;
     $("resume").onclick=()=>{ const n=performance.now(); st.state="playing"; st.end=n+st.paused; $("panel").hidden=true; $("inp").disabled=false; $("inp").focus(); clearInterval(st.timer); st.timer=setInterval(tick100,100); };
-  } else if(st.state==="start"){ $("start")&&$("start").focus(); }
+  } else if(st.state==="start"){ const d=document.querySelector(".rulesfold"); if(d){ d.open=true; d.scrollIntoView({behavior:"smooth",block:"center"}); } else if($("start")) $("start").focus(); }
 };
 const soundUI=()=>{ $("soundBtn").innerHTML=`<i class="fa-solid ${st.muted?"fa-volume-xmark":"fa-volume-high"}"></i>`; $("soundBtn").setAttribute("aria-label",st.muted?"Sound off":"Sound on"); };
 $("soundBtn").onclick=()=>{ st.muted=!st.muted; try{localStorage.setItem("dialedin-mute",st.muted?"1":"0")}catch(e){} audio(); soundUI(); };
