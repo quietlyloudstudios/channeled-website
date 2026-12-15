@@ -217,6 +217,11 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .date b{display:block;font-size:40px}.date b.tbc{font-size:26px;letter-spacing:.04em;padding:8px 0 4px}.date small{font-size:14px;color:var(--hot);font-family:Inter;font-weight:600;letter-spacing:.02em}
 .where b{font-size:20px;display:block}.where span{color:var(--mute)}
 .gig .btn{min-height:44px;white-space:nowrap}
+.gig .opener{display:block;margin-top:4px;color:var(--mute);font-size:14px}
+.gig .opener a{color:var(--hot);font-weight:600}
+.terms{display:grid;gap:14px;margin:22px 0 0;padding:0;list-style:none}
+.terms li{border-left:3px solid var(--hot);padding-left:16px}
+.terms b{display:block}
 .gig .price{display:block;margin-top:4px;color:var(--hot);font-weight:600;font-size:14px}
 .sold{color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap}
 .gig.none{grid-template-columns:minmax(0,1fr)}
@@ -325,6 +330,7 @@ form{display:grid;gap:14px}
 label{font-size:14px;font-weight:500;display:grid;gap:6px}
 input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
 textarea{min-height:130px;resize:vertical}
+label.inline{display:flex;align-items:center;gap:10px}label.inline input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--hot)}
 input:focus,textarea:focus,select:focus{border-color:var(--hot);outline:none}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 220px}
 .ok{color:#7ee2a8;font-size:15px;min-height:1.4em;margin:0}
@@ -547,6 +553,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
    <div class="gal stills" id="live" tabindex="0" aria-label="Live photos of Channeled"></div>
    <p class="credit">Live photos by Luke Andrew.</p>
    <div class="head" style="margin-top:80px"><div><span class="kicker">Want us in your town?</span><h2>Book Channeled</h2></div><a class="btn hot" href="#find-us">Get in touch</a></div>
+   <div class="head" style="margin-top:56px"><div><span class="kicker">Got a band?</span><h2>Open for us</h2></div><a class="btn" href="#play-with-us">How it works <i class="fa-solid fa-arrow-right"></i></a></div>
   </div>
  </section>
 </main>
@@ -603,6 +610,43 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
  </section>
 </main>
 
+<!-- ================= PLAY WITH US ================= -->
+<main data-view="play-with-us">
+ <header class="phead"><div class="wrap"><span class="kicker">Opening acts</span><h1>Play a night with us</h1><p class="lede">We're Channeled, an alt-rock band from Auckland, and with Quietly Loud Studios we put on live nights for original music. We want to build a scene where bands lift each other up: good crowds, a proper stage, and a fair, honest deal for everyone who plays.</p></div></header>
+ <section class="band">
+  <div class="wrap contact">
+   <div>
+    <span class="kicker">The night</span><h2>How it works</h2>
+    <ul class="terms">
+     <li><b>3 to 4 bands, 30 to 45 minutes each</b>We'll agree your set length with you before the night.</li>
+     <li><b>All done by 11pm</b>Turn up on time and keep to your set, so every band gets its full slot.</li>
+     <li><b>Quietly Loud Studios covers the costs</b>Quietly Loud Studios, or QLS, pays to put the night on: the venue, sound and promotion.</li>
+     <li><b>No guaranteed payment</b>Bands aren't paid a set fee unless we've agreed one with you before the night.</li>
+     <li><b>Your travel is on you</b>Travel, fuel, accommodation and other costs of getting to the gig aren't covered unless we've agreed it beforehand. If we do agree to cover them, that amount comes out of what you earn on the night.</li>
+     <li><b>How any money is shared</b>If the night makes money, the expenses are paid back first. QLS then takes 20% of what's left. The other 80% is split equally between everyone who helped make the night happen, unless something different was agreed beforehand.</li>
+     <li><b>An example</b>The night takes $1,000 and the expenses are $400, leaving $600. QLS takes $120. The other $480 is split between the 12 people who played and helped, so $40 each.</li>
+    </ul>
+   </div>
+   <div>
+    <span class="kicker">Apply</span><h2>Tell us about your band</h2>
+    <p class="note" id="opDates" style="margin:0 0 18px"></p>
+    <form id="opener" name="opener"><p hidden><label>Leave blank <input name="bot-field"></label></p>
+     <label>Band name<input name="band" required></label>
+     <label>Your name<input name="name" required autocomplete="name"></label>
+     <label>Email<input type="email" name="email" required autocomplete="email"></label>
+     <label>Where are you based?<input name="location" required placeholder="e.g. Hamilton"></label>
+     <label>A link to one of your songs<input type="url" name="song" required placeholder="Spotify, YouTube, Bandcamp…"></label>
+     <label>How often have you played live?<select name="played"><option>Not yet, this would be our first</option><option>A handful of times</option><option>About once a month</option><option>Most weeks</option></select></label>
+     <label>Which night?<select name="night" id="opGig"></select></label>
+     <label>Anything else? Optional<textarea name="message"></textarea></label>
+     <label class="inline"><input type="checkbox" name="agreed" value="Yes" required> I've read how the night and the money work</label>
+     <button class="btn hot" type="submit" style="justify-self:start">Send it</button>
+     <p class="ok" id="openerOk" role="status"></p>
+    </form>
+   </div>
+  </div>
+ </section>
+</main>
 
 <footer>
  <div class="wrap">
@@ -730,6 +774,7 @@ const CONFIG = {
   // TOUR DATES FROM GOOGLE SHEETS: paste your sheet's "Publish to web" CSV link here.
   // When set, the sheet replaces the "shows" list above (the list above is the backup if the sheet can't load).
   storeSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=726663947&single=true&output=csv",   // the Store tab's "Publish to web" CSV link
+  gigsFeed: "https://app.quietlyloudstudios.com/gigs/channeled.json",   // gigs ticked "Show on the band website" in Band Manager. Used first; the sheet below is the backup.
   showsSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZZ8lvhvlrb0wxP0ZkODsQDYw22Js4HilcZEFrET_3l1klo95r9WoC1RYMzIPFg/pub?gid=1212652873&single=true&output=csv",   // the Tour dates tab's "Publish to web" CSV link
   showsSheetBackup: "https://docs.google.com/spreadsheets/d/1kkEvd_U48RqY25qTtkCDXQU82GVzsCEH/gviz/tq?tqx=out:csv&sheet=Tour%20dates",   // used if the link above can't load
   formEndpoint: "https://api.web3forms.com/submit",
@@ -750,8 +795,8 @@ const silhouette = `<svg viewBox="0 0 200 220"><circle cx="100" cy="70" r="44" f
 $("#rail").innerHTML = CONFIG.members.map(m=>`<figure class="card"><div class="photo" style="--c:${esc(m.c)}"><div class="ph">${silhouette}</div><img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" onerror="this.remove()"></div><figcaption><b>${esc(m.name)}</b><em class="mrole">${esc(m.role)}</em><span>${esc(m.line||m.role)}</span></figcaption></figure>`).join("");
 
 const fmt = d => { const [y,m,dd]=d.split("-").map(Number); const dt=new Date(y,m-1,dd); return {day:String(dd).padStart(2,"0"), mon:dt.toLocaleString("en",{month:"short"}), wk:dt.toLocaleString("en",{weekday:"short"}), y}; };
-const showRow = s => { const f=fmt(s.date); const st=s.status==="tickets"&&!/^https?:/.test(s.url||"")?"soon":s.status; const act = st==="played"?`<span class="sold">Played</span>`: st==="free"?`<span class="sold">Free entry</span>`: st==="sold"?`<span class="sold">Sold out</span>`: st==="soon"?`<span class="sold">On sale soon</span>`:`<a class="btn hot" href="${esc(s.url)}" target="_blank" rel="noopener">Tickets</a>`;
-  return `<li class="gig"><div class="date">${s.tbc?`<b class="tbc">TBC</b><small>${esc(s.tbc)}</small>`:`<b>${f.day}</b><small>${f.mon} ${f.y}</small>`}</div><div class="where"><b>${esc(s.city)}</b><span>${s.tbc?"Date to be confirmed":esc(f.wk)}${s.time?" "+esc(s.time):""}${s.venue?" · "+esc(s.venue):""}${s.town?", "+esc(s.town):""}</span>${s.price&&st!=="played"?`<small class="price">${esc(s.price)}</small>`:""}</div>${act}</li>`; };
+const showRow = s => { const f=fmt(s.date); const st=s.status==="tickets"&&!/^https?:/.test(s.url||"")?"soon":s.status; const act = st==="played"?`<span class="sold">Played</span>`: st==="free"?`<span class="sold">Free entry</span>`: st==="sold"?`<span class="sold">Sold out</span>`: st==="soon"?`<span class="sold">On sale soon</span>`: st==="info"?`<span class="sold">Details soon</span>`:`<a class="btn hot" href="${esc(s.url)}" target="_blank" rel="noopener">Tickets</a>`;
+  return `<li class="gig"><div class="date">${s.tbc?`<b class="tbc">TBC</b><small>${esc(s.tbc)}</small>`:`<b>${f.day}</b><small>${f.mon} ${f.y}</small>`}</div><div class="where"><b>${esc(s.city)}</b><span>${s.tbc?"Date to be confirmed":esc(f.wk)}${s.time?" "+esc(s.time):""}${s.venue?" · "+esc(s.venue):""}${s.town?", "+esc(s.town):""}</span>${s.price&&st!=="played"?`<small class="price">${esc(s.price)}</small>`:""}${s.opener&&st!=="played"?`<small class="opener">Looking for an opening act · <a href="#play-with-us">Apply to open</a></small>`:""}</div>${act}</li>`; };
 const today = (()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
 const renderShows = list => {
 const shows = [...list].sort((a,b)=>a.date<b.date?-1:1);
@@ -787,7 +832,7 @@ const partialDate = v => { v=String(v).trim(); let m;   // "2027" or "Mar 2027" 
   if ((m=v.match(/^(\d{1,2})[\/.-](\d{4})$/)) && +m[1]>=1 && +m[1]<=12) { const mo=+m[1]; return {date:`${m[2]}-${String(mo).padStart(2,"0")}-${new Date(+m[2],mo,0).getDate()}`, tbc:new Date(+m[2],mo-1,1).toLocaleString("en",{month:"short"})+" "+m[2]}; }
   return null; };
 const STATUS = v => { v=String(v).toLowerCase(); if(/sold/.test(v)) return "sold"; if(/free/.test(v)) return "free"; if(/soon|tba|tbc|announce/.test(v)) return "soon"; if(/played|past|done/.test(v)) return "played"; return "tickets"; };
-if (CONFIG.showsSheetCsv) {
+const loadSheet = () => { if (!CONFIG.showsSheetCsv) return;
   const getCsv = u => fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ if(/^\s*</.test(t)) throw 0; return t; });
   getCsv(CONFIG.showsSheetCsv).catch(()=> CONFIG.showsSheetBackup ? getCsv(CONFIG.showsSheetBackup) : Promise.reject()).then(t=>{
     const rows = parseCSV(t).filter(r=>r.some(c=>c.trim())); if (rows.length<1) return;
@@ -797,7 +842,22 @@ if (CONFIG.showsSheetCsv) {
     const list = rows.slice(1).map(r=>({date:toISO(g(r,iD)), tbc:"", ...(toISO(g(r,iD)) ? {} : partialDate(g(r,iD))||{}), city:g(r,iE), venue:g(r,iV), town:g(r,iT), time:g(r,iH), price:g(r,iP), url:g(r,iL), status:STATUS(g(r,iS))})).filter(x=>x.date&&x.city);
     renderShows(list);
   }).catch(()=>{ /* keep the backup list */ });
-}
+};
+/* Gigs from Band Manager first; if that can't load or has nothing ticked yet, the sheet, then the list in CONFIG. */
+const fromFeed = g => { const f=fmt(g.date); return {date:g.date, tbc:g.tbc?`${f.mon} ${f.y}`:"", city:g.title||g.venue, venue:g.title&&g.venue!==g.title?g.venue:"", town:g.town, price:g.note, url:g.tickets,
+  status:/^https?:/.test(g.tickets||"")?"tickets":/free/i.test(g.note||"")?"free":"info", opener:!!g.opener}; };
+const openerGigs = list => { const sel=$("#opGig"); if(!sel) return;
+  const up = list.filter(x=>x.opener && x.date>=today);
+  sel.innerHTML = up.map(x=>{ const f=fmt(x.date); const d=x.tbc?x.tbc+", date TBC":`${f.wk} ${+f.day} ${f.mon} ${f.y}`; return `<option>${esc(d+" · "+x.city+(x.venue?", "+x.venue:""))}</option>`; }).join("") + `<option>Any future night</option>`;
+  $("#opDates").innerHTML = up.length ? `<b>Nights we're booking openers for:</b> ${up.map(x=>{ const f=fmt(x.date); return esc((x.tbc?x.tbc:`${+f.day} ${f.mon}`)+" · "+x.city); }).join(", ")}.` : "We don't have a night open right now, but send us your details and we'll keep you in mind for the next one."; };
+openerGigs([]);
+if (CONFIG.gigsFeed) {
+  fetch(CONFIG.gigsFeed,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
+    const list = (j.gigs||[]).filter(g=>/^\d{4}-\d{2}-\d{2}$/.test(g.date||"") && (g.title||g.venue)).map(fromFeed);
+    if (!list.length) throw 0;
+    renderShows(list); openerGigs(list);
+  }).catch(loadSheet);
+} else loadSheet();
 if (SAMPLE) $("#tourNote").textContent = "Sample dates — replace them with your real shows in the CONFIG section.";
 
 const ICONS={spotify:["fa-brands fa-spotify","Spotify"],apple:["fa-brands fa-apple","Apple Music"],youtube:["fa-brands fa-youtube","YouTube"],bandcamp:["fa-brands fa-bandcamp","Bandcamp"],ytmusic:["fa-solid fa-circle-play","YouTube Music"]};
@@ -916,7 +976,7 @@ const shapeTiles = () => document.querySelectorAll(".gal").forEach(g=>g.querySel
   im.loading="eager"; if(im.complete&&im.naturalWidth) set(); else im.addEventListener("load",set,{once:true}); }));
 shapeTiles();
 /* ---------- routing (Home / Music / Tour / Find us) ---------- */
-const views = ["home","music","tour","press","blog","store","find-us"];
+const views = ["home","music","tour","press","blog","store","find-us","play-with-us"];
 const route = (hh) => {
   const h = String(typeof hh==="string" ? hh : location.hash).replace(/^#\/?/,"");
   if (h.startsWith("blog/")) { show("blog"); openPost(h.slice(5)); window.scrollTo(0,0); return; }
@@ -1022,15 +1082,17 @@ const send = async (form, okEl, msg, subject) => {
           done(ok ? msg : "Something went wrong. Please DM us on Instagram @channelednz."); if(ok) form.reset(); }
     catch {   // background send blocked (ad blocker, network): fall back to a normal form post, which browsers always allow
       const f = document.createElement("form"); f.method = "POST"; f.action = CONFIG.formEndpoint; f.style.display = "none";
-      fd.set("redirect", location.origin + location.pathname + (form.id==="news" ? "#subscribed" : "#thanks"));
+      fd.set("redirect", location.origin + location.pathname + (form.id==="news" ? "#subscribed" : form.id==="opener" ? "#applied" : "#thanks"));
       for (const [k,v] of fd.entries()){ const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
       document.body.appendChild(f); f.submit(); }
   });
 };
 send($("#news"), $("#newsOk"), "You're on the list. See you at the front.", fd => "Newsletter sign-up: " + fd.get("email"));
 send($("#contact"), $("#contactOk"), "Thanks! Your message is on its way to the band.", fd => (fd.get("topic")||"Message") + " from " + (fd.get("name")||"website"));
+send($("#opener"), $("#openerOk"), "Thanks! We've got your details and we'll be in touch.", fd => "Opening act: " + (fd.get("band")||"a band") + " from " + (fd.get("location")||"somewhere"));
 
 if (location.hash === "#subscribed"){ history.replaceState(null,"",location.pathname); setTimeout(()=>{ const o=$("#newsOk"); if(o){ o.textContent="You're on the list. See you at the front."; o.scrollIntoView({block:"center"}); } },600); }
+if (location.hash === "#applied"){ history.replaceState(null,"",location.pathname+"#play-with-us"); setTimeout(()=>{ const o=$("#openerOk"); if(o){ o.textContent="Thanks! We've got your details and we'll be in touch."; o.scrollIntoView({block:"center"}); } },300); }
 if (location.hash === "#thanks"){ history.replaceState(null,"",location.pathname+"#find-us"); setTimeout(()=>{ const o=$("#contactOk"); if(o) o.textContent="Thanks! Your message is on its way to the band."; },300); }
 /* ---------- store from Google Sheets ---------- */
 const imgLink = u => { const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/); return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : u; };   // Drive share links → direct image
