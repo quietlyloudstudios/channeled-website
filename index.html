@@ -844,7 +844,7 @@ const loadSheet = () => { if (!CONFIG.showsSheetCsv) return;
   }).catch(()=>{ /* keep the backup list */ });
 };
 /* Gigs from Band Manager first; if that can't load or has nothing ticked yet, the sheet, then the list in CONFIG. */
-const fromFeed = g => { const f=fmt(g.date); return {date:g.date, tbc:g.tbc?`${f.mon} ${f.y}`:"", city:g.title||g.venue, venue:g.title&&g.venue!==g.title?g.venue:"", town:g.town, price:g.note, url:g.tickets,
+const fromFeed = g => { const f=fmt(g.date), city=g.title||g.venue||g.town; return {date:g.date, tbc:g.tbc?(/^\d{4}$/.test(g.when||"")?g.when:`${f.mon} ${f.y}`):"", city, venue:g.title&&g.venue!==g.title?g.venue:"", town:g.town!==city?g.town:"", price:g.note, url:g.tickets,
   status:/^https?:/.test(g.tickets||"")?"tickets":/free/i.test(g.note||"")?"free":"info", opener:!!g.opener}; };
 const openerGigs = list => { const sel=$("#opGig"); if(!sel) return;
   const up = list.filter(x=>x.opener && x.date>=today);
@@ -853,7 +853,7 @@ const openerGigs = list => { const sel=$("#opGig"); if(!sel) return;
 openerGigs([]);
 if (CONFIG.gigsFeed) {
   fetch(CONFIG.gigsFeed,{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
-    const list = (j.gigs||[]).filter(g=>/^\d{4}-\d{2}-\d{2}$/.test(g.date||"") && (g.title||g.venue)).map(fromFeed);
+    const list = (j.gigs||[]).filter(g=>/^\d{4}-\d{2}-\d{2}$/.test(g.date||"") && (g.title||g.venue||g.town)).map(fromFeed);
     if (!list.length) throw 0;
     renderShows(list); openerGigs(list);
   }).catch(loadSheet);
