@@ -219,6 +219,11 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .gig .btn{min-height:44px;white-space:nowrap}
 .gig .opener{display:block;margin-top:4px;color:var(--mute);font-size:14px}
 .gig .opener a{color:var(--hot);font-weight:600}
+.promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 40px}
+.promise div{border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:6px;align-content:start}
+.promise i{color:var(--hot);font-size:20px}.promise b{font-size:17px}.promise span{color:var(--mute);font-size:15px}
+.promline{color:var(--hot);font-weight:600;margin:-6px 0 18px}
+@media (max-width:760px){.promise{grid-template-columns:minmax(0,1fr)}}
 .ptext p{color:var(--mute);font-size:17px;line-height:1.65;margin:0 0 16px}
 .pcards{display:grid;gap:18px}
 .pcard{border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:10px;justify-items:start}
@@ -483,6 +488,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
  <section class="band alt">
   <div class="wrap">
    <div class="head rv"><div><span class="kicker">Live</span><h2>Coming up</h2></div><a class="btn" href="#tour">All dates <i class="fa-solid fa-arrow-right"></i></a></div>
+   <p class="promline rv">Home by 11pm · Not too loud · Always fun</p>
    <ul class="shows rv" id="homeShows"></ul>
    <h3 class="subhead rv">Where we’ve been</h3>
    <ul class="shows rv" id="homePast"></ul>
@@ -551,9 +557,14 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 
 <!-- ================= TOUR ================= -->
 <main data-view="tour">
- <header class="phead"><div class="wrap"><span class="kicker">Tour</span><h1>Come see us live</h1><p class="lede">Every date, every city. Grab tickets before they go.</p></div></header>
+ <header class="phead"><div class="wrap"><span class="kicker">Tour</span><h1>Come see us live</h1><p class="lede">A great night out that doesn't wipe you out. Grab tickets before they go.</p></div></header>
  <section class="band">
   <div class="wrap">
+   <div class="promise">
+     <div><i class="fa-solid fa-moon"></i><b>Home by 11pm</b><span>Every night wraps up by 11, so you can come out and still feel good the next day.</span></div>
+     <div><i class="fa-solid fa-volume-low"></i><b>Not too loud</b><span>Big sound at a comfortable level. You'll still be able to hear your mates.</span></div>
+     <div><i class="fa-solid fa-face-smile"></i><b>Always fun</b><span>Great bands, good people and a welcoming night out for everyone.</span></div>
+    </div>
    <ul class="shows" id="allShows"></ul>
    <p class="note" id="tourNote"></p>
    <div class="head" style="margin-top:80px"><div><span class="kicker">Live</span><h2>On stage</h2></div><div class="arrows"><button id="lprev" aria-label="Previous photo"><i class="fa-solid fa-arrow-left"></i></button><button id="lnext" aria-label="Next photo"><i class="fa-solid fa-arrow-right"></i></button></div></div>
@@ -626,6 +637,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
     <span class="kicker">What we're doing</span><h2>Live music for everyone</h2>
     <div class="ptext">
      <p>We want to bring more original live music to more towns. Each night has 3 or 4 bands, good sound and a crowd that's there for the music.</p>
+     <p>Our nights are built so more people can come out: done by 11pm, and loud enough to feel it without being too loud. Still a proper rock show, and still plenty of fun.</p>
      <p>Everyone is welcome, on stage and in the crowd, whoever you are and whatever you play. No egos and no gatekeeping: just good music, good people and a great night out.</p>
      <p>Along the way, we want to help newer bands get on stage and give every band on the bill a fair go.</p>
     </div>
@@ -643,6 +655,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
     <ul class="terms">
      <li><b>3 to 4 bands, 30 to 45 minutes each</b>We'll agree your set length with you before the night.</li>
      <li><b>All done by 11pm</b>Turn up on time and keep to your set, so every band gets its full slot.</li>
+     <li><b>Not too loud</b>We keep the volume at a level the whole crowd can enjoy, so please play to the room.</li>
      <li><b>Fun and inclusive</b>Look out for each other, cheer on the other bands and help make it a night everyone enjoys.</li>
     </ul>
     <details class="money" id="money">
