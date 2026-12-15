@@ -219,6 +219,13 @@ body.home .nav:not(.solid) .nsoc{margin-left:-8px}
 .gig .btn{min-height:44px;white-space:nowrap}
 .gig .opener{display:block;margin-top:4px;color:var(--mute);font-size:14px}
 .gig .opener a{color:var(--hot);font-weight:600}
+.ptext p{color:var(--mute);font-size:17px;line-height:1.65;margin:0 0 16px}
+.pcards{display:grid;gap:18px}
+.pcard{border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:10px;justify-items:start}
+.pcard h3{margin:0;font-size:22px}.pcard p{margin:0;color:var(--mute)}
+details.money{margin-top:28px;border:1px solid var(--line);border-radius:16px;padding:0 20px}
+details.money summary{cursor:pointer;padding:18px 0;font-weight:600;color:var(--ink)}
+details.money .terms{margin:0 0 20px}
 .terms{display:grid;gap:14px;margin:22px 0 0;padding:0;list-style:none}
 .terms li{border-left:3px solid var(--hot);padding-left:16px}
 .terms b{display:block}
@@ -601,7 +608,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
    <form id="contact" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="contact"><p hidden><label>Leave blank <input name="bot-field"></label></p>
     <label>Your name<input name="name" required autocomplete="name"></label>
     <label>Email<input type="email" name="email" required autocomplete="email"></label>
-    <label>What's it about?<select name="topic"><option>Booking a show</option><option>Press / interview</option><option>Just saying hi</option></select></label>
+    <label>What's it about?<select name="topic"><option>Booking a show</option><option>Hosting a night at my venue</option><option>Press / interview</option><option>Just saying hi</option></select></label>
     <label>Message<textarea name="message" required></textarea></label>
     <button class="btn hot" type="submit" style="justify-self:start">Send message</button>
     <p class="ok" id="contactOk" role="status"></p>
@@ -612,20 +619,42 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
 
 <!-- ================= PLAY WITH US ================= -->
 <main data-view="play-with-us">
- <header class="phead"><div class="wrap"><span class="kicker">Opening acts</span><h1>Play a night with us</h1><p class="lede">We're Channeled, an alt-rock band from Auckland, and with Quietly Loud Studios we put on live nights for original music. We want to build a scene where bands lift each other up: good crowds, a proper stage, and a fair, honest deal for everyone who plays.</p></div></header>
+ <header class="phead"><div class="wrap"><span class="kicker">Live nights</span><h1>Play a night with us</h1><p class="lede">We're Channeled, an alt-rock band from Auckland. Together with Quietly Loud Studios, we're putting on our own nights of original live music, and we want every one of them to be fun and inclusive for all.</p></div></header>
  <section class="band">
+  <div class="wrap contact">
+   <div>
+    <span class="kicker">What we're doing</span><h2>Live music for everyone</h2>
+    <div class="ptext">
+     <p>We want to bring more original live music to more towns. Each night has 3 or 4 bands, good sound and a crowd that's there for the music.</p>
+     <p>Everyone is welcome, on stage and in the crowd, whoever you are and whatever you play. No egos and no gatekeeping: just good music, good people and a great night out.</p>
+     <p>Along the way, we want to help newer bands get on stage and give every band on the bill a fair go.</p>
+    </div>
+   </div>
+   <div class="pcards">
+    <div class="pcard"><span class="kicker">Got a band?</span><h3>Open for us</h3><p>Tell us about your band and the night you'd like to play. We'd love to hear from bands just starting out too.</p><button class="btn hot" type="button" onclick="document.getElementById('apply').scrollIntoView({behavior:'smooth'})">Apply to play</button></div>
+    <div class="pcard"><span class="kicker">Got a venue?</span><h3>Host a night</h3><p>We're looking for venues that would like to host a night. We bring the bands, the sound and the promotion. You bring the room.</p><a class="btn" href="#find-us" data-topic="Hosting a night at my venue">Talk to us about hosting</a></div>
+   </div>
+  </div>
+ </section>
+ <section class="band alt" id="apply">
   <div class="wrap contact">
    <div>
     <span class="kicker">The night</span><h2>How it works</h2>
     <ul class="terms">
      <li><b>3 to 4 bands, 30 to 45 minutes each</b>We'll agree your set length with you before the night.</li>
      <li><b>All done by 11pm</b>Turn up on time and keep to your set, so every band gets its full slot.</li>
-     <li><b>Quietly Loud Studios covers the costs</b>Quietly Loud Studios, or QLS, pays to put the night on: the venue, sound and promotion.</li>
-     <li><b>No guaranteed payment</b>Bands aren't paid a set fee unless we've agreed one with you before the night.</li>
-     <li><b>Your travel is on you</b>Travel, fuel, accommodation and other costs of getting to the gig aren't covered unless we've agreed it beforehand. If we do agree to cover them, that amount comes out of what you earn on the night.</li>
-     <li><b>How any money is shared</b>If the night makes money, the expenses are paid back first. QLS then takes 20% of what's left. The other 80% is split equally between everyone who helped make the night happen, unless something different was agreed beforehand.</li>
-     <li><b>An example</b>The night takes $1,000 and the expenses are $400, leaving $600. QLS takes $120. The other $480 is split between the 12 people who played and helped, so $40 each.</li>
+     <li><b>Fun and inclusive</b>Look out for each other, cheer on the other bands and help make it a night everyone enjoys.</li>
     </ul>
+    <details class="money" id="money">
+     <summary>How the money works</summary>
+     <ul class="terms">
+      <li><b>Quietly Loud Studios covers the costs</b>Quietly Loud Studios, or QLS, pays to put the night on: the venue, sound and promotion.</li>
+      <li><b>No guaranteed payment</b>Bands aren't paid a set fee unless we've agreed one with you before the night.</li>
+      <li><b>Your travel is on you</b>Travel, fuel, accommodation and other costs of getting to the gig aren't covered unless we've agreed it beforehand. If we do agree to cover them, that amount comes out of what you earn on the night.</li>
+      <li><b>How any money is shared</b>If the night makes money, the expenses are paid back first. QLS then takes 20% of what's left. The other 80% is split equally between everyone who helped make the night happen, unless something different was agreed beforehand.</li>
+      <li><b>An example</b>The night takes $1,000 and the expenses are $400, leaving $600. QLS takes $120. The other $480 is split between the 12 people who played and helped, so $40 each.</li>
+     </ul>
+    </details>
    </div>
    <div>
     <span class="kicker">Apply</span><h2>Tell us about your band</h2>
@@ -639,7 +668,7 @@ footer{position:relative;z-index:1;background:#09080b;border-top:1px solid var(-
      <label>How often have you played live?<select name="played"><option>Not yet, this would be our first</option><option>A handful of times</option><option>About once a month</option><option>Most weeks</option></select></label>
      <label>Which night?<select name="night" id="opGig"></select></label>
      <label>Anything else? Optional<textarea name="message"></textarea></label>
-     <label class="inline"><input type="checkbox" name="agreed" value="Yes" required> I've read how the night and the money work</label>
+     <label class="inline"><input type="checkbox" name="agreed" value="Yes" required> I've read how the night and <a href="#money" onclick="event.preventDefault();const d=document.getElementById('money');d.open=true;d.scrollIntoView({behavior:'smooth'})">the money</a> work</label>
      <button class="btn hot" type="submit" style="justify-self:start">Send it</button>
      <p class="ok" id="openerOk" role="status"></p>
     </form>
@@ -996,6 +1025,7 @@ document.addEventListener("click", e => {
   const h = a.getAttribute("href").slice(1); if (h==="" ) return;
   e.preventDefault(); go(h);
 });
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-topic]"); if (!t) return; setTimeout(()=>{ const sel=document.querySelector('#contact [name="topic"]'); if (sel){ sel.value=t.dataset.topic; sel.closest("form").scrollIntoView({behavior:"smooth",block:"center"}); } },60); });
 addEventListener("popstate", e => route(e.state && typeof e.state.h==="string" ? e.state.h : ""));
 const show = v => {
   document.querySelectorAll("[data-view]").forEach(m=>m.classList.toggle("show-view", m.dataset.view===v));
